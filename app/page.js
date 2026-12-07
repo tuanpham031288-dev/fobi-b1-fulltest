@@ -5,12 +5,15 @@ import React, { useState, useEffect, useRef } from 'react';
 const MEDIA_CONFIG = {
   imageBase: '/images',
   audioBase: '/audio',
+  googleSheetWebhookUrl: '',
   customAudioUrls: {
     '01': { 1: '', 2: '', 3: '' },
     '02': { 1: '', 2: '', 3: '' },
     '03': { 1: '', 2: '', 3: '' },
   },
 };
+
+const STORAGE_KEY_SUBMISSIONS = 'fobi_b1_exam_submissions_v1';
 
 function getSingleQuestionImageCandidates(examNumber, qNumber) {
   const folder = examNumber === '01' ? MEDIA_CONFIG.imageBase : `/images/test${Number(examNumber)}`;
@@ -44,18 +47,65 @@ function getAudioCandidates(examNumber, part) {
 const TEACHER_ACCOUNT = {
   username: 'admin',
   password: 'admin',
-  fullName: 'Giáo viên FOBI',
+  fullName: 'Thầy Tuấn (Giáo viên FOBI)',
   sbd: 'ADMIN',
+  role: 'teacher',
 };
 
 const STUDENT_ACCOUNTS = [
-  {
-    username: 'HN0509190001',
-    password: '592247',
-    fullName: 'Đồng Trung Chính',
-    sbd: 'HY20001',
-    group: 'Chính thức',
-  },
+  // --- 20 TÀI KHOẢN CHÍNH THỨC ---
+  { username: 'HN0509190001', password: '592247', fullName: 'Học viên 01', sbd: 'HY20001', group: 'Chính thức' },
+  { username: 'HN0509190002', password: '481920', fullName: 'Học viên 02', sbd: 'HY20002', group: 'Chính thức' },
+  { username: 'HN0509190003', password: '739104', fullName: 'Học viên 03', sbd: 'HY20003', group: 'Chính thức' },
+  { username: 'HN0509190004', password: '618392', fullName: 'Học viên 04', sbd: 'HY20004', group: 'Chính thức' },
+  { username: 'HN0509190005', password: '840215', fullName: 'Học viên 05', sbd: 'HY20005', group: 'Chính thức' },
+  { username: 'HN0509190006', password: '295741', fullName: 'Học viên 06', sbd: 'HY20006', group: 'Chính thức' },
+  { username: 'HN0509190007', password: '904163', fullName: 'Học viên 07', sbd: 'HY20007', group: 'Chính thức' },
+  { username: 'HN0509190008', password: '357829', fullName: 'Học viên 08', sbd: 'HY20008', group: 'Chính thức' },
+  { username: 'HN0509190009', password: '162948', fullName: 'Học viên 09', sbd: 'HY20009', group: 'Chính thức' },
+  { username: 'HN0509190010', password: '684031', fullName: 'Học viên 10', sbd: 'HY20010', group: 'Chính thức' },
+  { username: 'HN0509190011', password: '519472', fullName: 'Học viên 11', sbd: 'HY20011', group: 'Chính thức' },
+  { username: 'HN0509190012', password: '827364', fullName: 'Học viên 12', sbd: 'HY20012', group: 'Chính thức' },
+  { username: 'HN0509190013', password: '493810', fullName: 'Học viên 13', sbd: 'HY20013', group: 'Chính thức' },
+  { username: 'HN0509190014', password: '706259', fullName: 'Học viên 14', sbd: 'HY20014', group: 'Chính thức' },
+  { username: 'HN0509190015', password: '931584', fullName: 'Học viên 15', sbd: 'HY20015', group: 'Chính thức' },
+  { username: 'HN0509190016', password: '248607', fullName: 'Học viên 16', sbd: 'HY20016', group: 'Chính thức' },
+  { username: 'HN0509190017', password: '675193', fullName: 'Học viên 17', sbd: 'HY20017', group: 'Chính thức' },
+  { username: 'HN0509190018', password: '814026', fullName: 'Học viên 18', sbd: 'HY20018', group: 'Chính thức' },
+  { username: 'HN0509190019', password: '390745', fullName: 'Học viên 19', sbd: 'HY20019', group: 'Chính thức' },
+  { username: 'HN0509190020', password: '562819', fullName: 'Học viên 20', sbd: 'HY20020', group: 'Chính thức' },
+
+  // --- 30 TÀI KHOẢN DỰ PHÒNG ---
+  { username: 'HN0509190021', password: '147258', fullName: 'Dự phòng 01', sbd: 'HY20021', group: 'Dự phòng' },
+  { username: 'HN0509190022', password: '258369', fullName: 'Dự phòng 02', sbd: 'HY20022', group: 'Dự phòng' },
+  { username: 'HN0509190023', password: '369147', fullName: 'Dự phòng 03', sbd: 'HY20023', group: 'Dự phòng' },
+  { username: 'HN0509190024', password: '741852', fullName: 'Dự phòng 04', sbd: 'HY20024', group: 'Dự phòng' },
+  { username: 'HN0509190025', password: '852963', fullName: 'Dự phòng 05', sbd: 'HY20025', group: 'Dự phòng' },
+  { username: 'HN0509190026', password: '963741', fullName: 'Dự phòng 06', sbd: 'HY20026', group: 'Dự phòng' },
+  { username: 'HN0509190027', password: '159357', fullName: 'Dự phòng 07', sbd: 'HY20027', group: 'Dự phòng' },
+  { username: 'HN0509190028', password: '357951', fullName: 'Dự phòng 08', sbd: 'HY20028', group: 'Dự phòng' },
+  { username: 'HN0509190029', password: '456789', fullName: 'Dự phòng 09', sbd: 'HY20029', group: 'Dự phòng' },
+  { username: 'HN0509190030', password: '987654', fullName: 'Dự phòng 10', sbd: 'HY20030', group: 'Dự phòng' },
+  { username: 'HN0509190031', password: '123789', fullName: 'Dự phòng 11', sbd: 'HY20031', group: 'Dự phòng' },
+  { username: 'HN0509190032', password: '789123', fullName: 'Dự phòng 12', sbd: 'HY20032', group: 'Dự phòng' },
+  { username: 'HN0509190033', password: '246810', fullName: 'Dự phòng 13', sbd: 'HY20033', group: 'Dự phòng' },
+  { username: 'HN0509190034', password: '135790', fullName: 'Dự phòng 14', sbd: 'HY20034', group: 'Dự phòng' },
+  { username: 'HN0509190035', password: '864209', fullName: 'Dự phòng 15', sbd: 'HY20035', group: 'Dự phòng' },
+  { username: 'HN0509190036', password: '975318', fullName: 'Dự phòng 16', sbd: 'HY20036', group: 'Dự phòng' },
+  { username: 'HN0509190037', password: '314159', fullName: 'Dự phòng 17', sbd: 'HY20037', group: 'Dự phòng' },
+  { username: 'HN0509190038', password: '271828', fullName: 'Dự phòng 18', sbd: 'HY20038', group: 'Dự phòng' },
+  { username: 'HN0509190039', password: '161803', fullName: 'Dự phòng 19', sbd: 'HY20039', group: 'Dự phòng' },
+  { username: 'HN0509190040', password: '414213', fullName: 'Dự phòng 20', sbd: 'HY20040', group: 'Dự phòng' },
+  { username: 'HN0509190041', password: '732050', fullName: 'Dự phòng 21', sbd: 'HY20041', group: 'Dự phòng' },
+  { username: 'HN0509190042', password: '236067', fullName: 'Dự phòng 22', sbd: 'HY20042', group: 'Dự phòng' },
+  { username: 'HN0509190043', password: '645751', fullName: 'Dự phòng 23', sbd: 'HY20043', group: 'Dự phòng' },
+  { username: 'HN0509190044', password: '828427', fullName: 'Dự phòng 24', sbd: 'HY20044', group: 'Dự phòng' },
+  { username: 'HN0509190045', password: '192837', fullName: 'Dự phòng 25', sbd: 'HY20045', group: 'Dự phòng' },
+  { username: 'HN0509190046', password: '465564', fullName: 'Dự phòng 26', sbd: 'HY20046', group: 'Dự phòng' },
+  { username: 'HN0509190047', password: '738291', fullName: 'Dự phòng 27', sbd: 'HY20047', group: 'Dự phòng' },
+  { username: 'HN0509190048', password: '918273', fullName: 'Dự phòng 28', sbd: 'HY20048', group: 'Dự phòng' },
+  { username: 'HN0509190049', password: '647382', fullName: 'Dự phòng 29', sbd: 'HY20049', group: 'Dự phòng' },
+  { username: 'HN0509190050', password: '509182', fullName: 'Dự phòng 30', sbd: 'HY20050', group: 'Dự phòng' },
 ];
 
 const EXAM_DATA = {
@@ -1098,8 +1148,8 @@ export default function FobiB1ExamPage() {
   const [accounts] = useState(STUDENT_ACCOUNTS);
   const [currentUser, setCurrentUser] = useState(null);
   const [examNumber, setExamNumber] = useState('01');
-  const [usernameInput, setUsernameInput] = useState('HN0509190001');
-  const [passwordInput, setPasswordInput] = useState('592247');
+  const [usernameInput, setUsernameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
   const [loginError, setLoginError] = useState('');
 
   const [screen, setScreen] = useState('login');
@@ -1126,10 +1176,144 @@ export default function FobiB1ExamPage() {
   const [resultData, setResultData] = useState(null);
   const [reviewTab, setReviewTab] = useState('listening');
 
+  // Chống chụp màn hình / cảnh báo vi phạm khi thi
+  const [antiCheatWarning, setAntiCheatWarning] = useState(null);
+  const [violationCount, setViolationCount] = useState(0);
+  const [antiCheatLogs, setAntiCheatLogs] = useState([]);
+  const lastViolationAtRef = useRef(0);
+
+  // Dữ liệu quản lý cho Giáo viên (admin)
+  const [submissions, setSubmissions] = useState([]);
+  const [adminTab, setAdminTab] = useState('submissions');
+  const [adminAccountFilter, setAdminAccountFilter] = useState('all');
+  const [selectedSubmission, setSelectedSubmission] = useState(null);
+  const [copiedAccountsToast, setCopiedAccountsToast] = useState(false);
+
   const videoRef = useRef(null);
   const [webcamStream, setWebcamStream] = useState(null);
   const [mediaNote, setMediaNote] = useState('');
   const [micTesting, setMicTesting] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY_SUBMISSIONS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setSubmissions(parsed);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const triggerAntiCheatAlert = (reason) => {
+    if (screen !== 'exam' || currentUser?.role === 'teacher') return;
+    const now = Date.now();
+    if (now - lastViolationAtRef.current < 900) return;
+    lastViolationAtRef.current = now;
+
+    const timeStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+    const entry = `${timeStr} — ${reason} (${currentSkill.toUpperCase()} Part ${currentPart})`;
+    setViolationCount((c) => c + 1);
+    setAntiCheatLogs((prev) => [entry, ...prev]);
+    setAntiCheatWarning({
+      reason,
+      timeStr,
+    });
+  };
+
+  useEffect(() => {
+    if (screen !== 'exam' || currentUser?.role === 'teacher') return;
+
+    const onKeyDown = (e) => {
+      const key = (e.key || '').toLowerCase();
+      const isPrintScreen = e.key === 'PrintScreen' || e.keyCode === 44;
+      const isSnipCombo = (e.metaKey || e.ctrlKey) && e.shiftKey && (key === 's' || key === 'x');
+      const isPrintSave = (e.metaKey || e.ctrlKey) && (key === 'p' || key === 's' || key === 'u');
+      const isDevTools =
+        e.key === 'F12' ||
+        ((e.metaKey || e.ctrlKey) && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'));
+
+      if (isPrintScreen || isSnipCombo) {
+        e.preventDefault();
+        triggerAntiCheatAlert('Phát hiện thao tác chụp màn hình (PrintScreen / Snipping)');
+      } else if (isPrintSave) {
+        e.preventDefault();
+        triggerAntiCheatAlert(`Phát hiện thao tác in/lưu trang (${key.toUpperCase()})`);
+      } else if (isDevTools) {
+        e.preventDefault();
+        triggerAntiCheatAlert('Phát hiện mở công cụ kiểm tra mã nguồn (DevTools)');
+      }
+    };
+
+    const onKeyUp = (e) => {
+      if (e.key === 'PrintScreen' || e.keyCode === 44) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('Cảnh báo: Chụp màn hình bài thi FOBI B1 không được phép.').catch(() => {});
+        }
+        triggerAntiCheatAlert('Phát hiện phím chụp màn hình PrintScreen');
+      }
+    };
+
+    const onContextMenu = (e) => {
+      e.preventDefault();
+      triggerAntiCheatAlert('Nhấp chuột phải khi đang làm bài');
+    };
+
+    const onCopyOrCut = (e) => {
+      e.preventDefault();
+      triggerAntiCheatAlert(`Thao tác ${e.type.toUpperCase()} nội dung đề thi`);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        triggerAntiCheatAlert('Rời khỏi tab trình duyệt hoặc thu nhỏ cửa sổ thi');
+      }
+    };
+
+    const onWindowBlur = () => {
+      triggerAntiCheatAlert('Cửa sổ thi mất tiêu điểm (mở ứng dụng khác / công cụ chụp)');
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    document.addEventListener('contextmenu', onContextMenu, true);
+    document.addEventListener('copy', onCopyOrCut, true);
+    document.addEventListener('cut', onCopyOrCut, true);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('blur', onWindowBlur);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+      document.removeEventListener('contextmenu', onContextMenu, true);
+      document.removeEventListener('copy', onCopyOrCut, true);
+      document.removeEventListener('cut', onCopyOrCut, true);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', onWindowBlur);
+    };
+  }, [screen, currentUser, currentSkill, currentPart]);
+
+  const persistSubmission = (record) => {
+    setSubmissions((prev) => {
+      const next = [record, ...prev];
+      try {
+        window.localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+
+    if (MEDIA_CONFIG.googleSheetWebhookUrl && MEDIA_CONFIG.googleSheetWebhookUrl.trim()) {
+      fetch(MEDIA_CONFIG.googleSheetWebhookUrl.trim(), {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record),
+      }).catch(() => {});
+    }
+  };
 
   const resetSpeakingFlow = () => {
     setSpkStage('intro_60s');
@@ -1186,6 +1370,8 @@ export default function FobiB1ExamPage() {
   const computeAndOpenResult = () => {
     stopCamera();
     stopAudio();
+    setAntiCheatWarning(null);
+
     let lCorrect = 0;
     let lTotal = 0;
     Object.values(EXAM_DATA.listening.parts).forEach((p) => {
@@ -1219,7 +1405,7 @@ export default function FobiB1ExamPage() {
     const speakingScoreNum = 14;
     const totalScoreNum = listeningScoreNum + readingScoreNum + writingScoreNum + speakingScoreNum;
 
-    setResultData({
+    const computed = {
       listeningScore: listeningScoreNum.toFixed(1),
       lCorrect,
       lTotal,
@@ -1233,7 +1419,25 @@ export default function FobiB1ExamPage() {
       words,
       speakingScore: speakingScoreNum.toFixed(1),
       totalScore: totalScoreNum.toFixed(1),
-    });
+    };
+
+    if (currentUser && currentUser.role !== 'teacher') {
+      persistSubmission({
+        id: `${Date.now()}_${currentUser.username}`,
+        submittedAt: new Date().toLocaleString('vi-VN'),
+        examNumber,
+        username: currentUser.username,
+        fullName: currentUser.fullName,
+        sbd: currentUser.sbd,
+        group: currentUser.group || 'Học viên',
+        scores: computed,
+        answers: { ...answers },
+        violationCount,
+        antiCheatLogs: [...antiCheatLogs],
+      });
+    }
+
+    setResultData(computed);
     setReviewTab('listening');
     setScreen('result');
   };
@@ -1319,16 +1523,17 @@ export default function FobiB1ExamPage() {
     if (u === TEACHER_ACCOUNT.username && p === TEACHER_ACCOUNT.password) {
       setCurrentUser(TEACHER_ACCOUNT);
       setLoginError('');
-      setScreen('pretest');
+      setAdminTab('submissions');
+      setScreen('admin');
       return;
     }
     const found = accounts.find((a) => a.username === u && a.password === p);
     if (found) {
-      setCurrentUser(found);
+      setCurrentUser({ ...found, role: 'student' });
       setLoginError('');
       setScreen('pretest');
     } else {
-      setLoginError('Sai tài khoản hoặc mật khẩu. Dùng HN0509190001 / 592247.');
+      setLoginError('Sai tài khoản hoặc mật khẩu. Vui lòng kiểm tra lại tài khoản chính thức / dự phòng.');
     }
   };
 
@@ -1433,6 +1638,30 @@ export default function FobiB1ExamPage() {
           setModalConfig(null);
         },
       });
+    }
+  };
+
+  const handleCopyAccountsList = () => {
+    const listToCopy = accounts.filter((a) =>
+      adminAccountFilter === 'all' ? true : a.group === adminAccountFilter
+    );
+    const text = listToCopy
+      .map((a, idx) => `${idx + 1}. [${a.group}] SBD: ${a.sbd} | TK: ${a.username} | MK: ${a.password}`)
+      .join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedAccountsToast(true);
+    window.setTimeout(() => setCopiedAccountsToast(false), 2000);
+  };
+
+  const handleClearAllSubmissions = () => {
+    setSubmissions([]);
+    setSelectedSubmission(null);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY_SUBMISSIONS);
+    } catch {
+      // ignore
     }
   };
 
@@ -1609,6 +1838,283 @@ export default function FobiB1ExamPage() {
     );
   }
 
+  // BẢNG QUẢN TRỊ CHO GIÁO VIÊN (admin)
+  if (screen === 'admin') {
+    const submittedUsernames = new Set(submissions.map((s) => s.username));
+    const filteredAccounts = accounts.filter((a) =>
+      adminAccountFilter === 'all' ? true : a.group === adminAccountFilter
+    );
+
+    return (
+      <section style={{ minHeight: '100vh', width: '100%', backgroundColor: '#f1f5f9', padding: '24px 20px', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+        <div style={{ maxWidth: '1120px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ backgroundColor: '#0f172a', color: '#ffffff', borderRadius: '10px', padding: '18px 24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+            <div>
+              <h1 style={{ margin: 0, fontSize: '20px', color: '#fcd34d' }}>
+                Bảng Quản Trị Giáo Viên — {currentUser.fullName}
+              </h1>
+              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#cbd5e1' }}>
+                Tổng 50 tài khoản (20 Chính thức + 30 Dự phòng) • Đã có <strong>{submissions.length}</strong> lượt nộp bài
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              {submissions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleClearAllSubmissions}
+                  style={{ backgroundColor: '#dc2626', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 14px', borderRadius: '6px', cursor: 'pointer' }}
+                >
+                  Xóa lịch sử bài nộp
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentUser(null);
+                  setSelectedSubmission(null);
+                  setScreen('login');
+                }}
+                style={{ backgroundColor: '#334155', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 14px', borderRadius: '6px', cursor: 'pointer' }}
+              >
+                Đăng xuất
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setAdminTab('submissions')}
+              style={{
+                padding: '10px 18px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                backgroundColor: adminTab === 'submissions' ? '#1d4ed8' : '#ffffff',
+                color: adminTab === 'submissions' ? '#ffffff' : '#1e293b',
+                fontWeight: 700,
+                fontSize: '13px',
+                cursor: 'pointer',
+              }}
+            >
+              Bài nộp &amp; Kiểm tra bài làm ({submissions.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdminTab('accounts')}
+              style={{
+                padding: '10px 18px',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                backgroundColor: adminTab === 'accounts' ? '#1d4ed8' : '#ffffff',
+                color: adminTab === 'accounts' ? '#ffffff' : '#1e293b',
+                fontWeight: 700,
+                fontSize: '13px',
+                cursor: 'pointer',
+              }}
+            >
+              Danh sách 50 Tài khoản (20 Chính thức + 30 Dự phòng)
+            </button>
+          </div>
+
+          {adminTab === 'submissions' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '18px', overflowX: 'auto' }}>
+                {submissions.length === 0 ? (
+                  <div style={{ padding: '24px', textAlign: 'center', color: '#64748b', fontSize: '14px' }}>
+                    Chưa có thí sinh nào nộp bài trên trình duyệt này. Khi học viên hoàn thành và bấm <strong>KẾT THÚC BÀI THI</strong>, bài làm và điểm số sẽ hiện tại đây.
+                  </div>
+                ) : (
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                    <thead>
+                      <tr style={{ backgroundColor: '#f8fafc', textAlign: 'left', borderBottom: '2px solid #e2e8f0' }}>
+                        <th style={{ padding: '10px' }}>Thời gian</th>
+                        <th style={{ padding: '10px' }}>Tài khoản</th>
+                        <th style={{ padding: '10px' }}>SBD / Nhóm</th>
+                        <th style={{ padding: '10px' }}>L</th>
+                        <th style={{ padding: '10px' }}>R</th>
+                        <th style={{ padding: '10px' }}>W</th>
+                        <th style={{ padding: '10px' }}>S</th>
+                        <th style={{ padding: '10px' }}>Tổng</th>
+                        <th style={{ padding: '10px' }}>Vi phạm</th>
+                        <th style={{ padding: '10px' }}>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {submissions.map((sub) => (
+                        <tr key={sub.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '10px', color: '#475569' }}>{sub.submittedAt}</td>
+                          <td style={{ padding: '10px', fontWeight: 700, color: '#0f172a' }}>{sub.username}</td>
+                          <td style={{ padding: '10px' }}>
+                            {sub.sbd} <span style={{ fontSize: '11px', color: '#64748b' }}>({sub.group})</span>
+                          </td>
+                          <td style={{ padding: '10px' }}>{sub.scores.listeningScore}</td>
+                          <td style={{ padding: '10px' }}>{sub.scores.readingScore}</td>
+                          <td style={{ padding: '10px' }}>{sub.scores.writingScore}</td>
+                          <td style={{ padding: '10px' }}>{sub.scores.speakingScore}</td>
+                          <td style={{ padding: '10px', fontWeight: 800, color: '#1d4ed8' }}>{sub.scores.totalScore}/100</td>
+                          <td style={{ padding: '10px', color: sub.violationCount > 0 ? '#dc2626' : '#16a34a', fontWeight: 700 }}>
+                            {sub.violationCount || 0}
+                          </td>
+                          <td style={{ padding: '10px' }}>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedSubmission(sub)}
+                              style={{ backgroundColor: '#0ea5e9', color: '#ffffff', border: 'none', borderRadius: '5px', padding: '6px 12px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Check bài làm
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+
+              {selectedSubmission && (
+                <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '2px solid #0ea5e9', padding: '20px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                    <h3 style={{ margin: 0, fontSize: '16px', color: '#0f172a' }}>
+                      Chi tiết bài làm — {selectedSubmission.username} ({selectedSubmission.sbd}) • Đề {selectedSubmission.examNumber}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSubmission(null)}
+                      style={{ backgroundColor: '#e2e8f0', color: '#1e293b', border: 'none', borderRadius: '5px', padding: '5px 12px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      Đóng
+                    </button>
+                  </div>
+
+                  <div style={{ marginBottom: '14px', padding: '12px', backgroundColor: selectedSubmission.violationCount > 0 ? '#fef2f2' : '#f0fdf4', borderRadius: '6px', fontSize: '13px' }}>
+                    <strong>Cảnh báo chống chụp / rời tab:</strong> {selectedSubmission.violationCount || 0} lần
+                    {Array.isArray(selectedSubmission.antiCheatLogs) && selectedSubmission.antiCheatLogs.length > 0 && (
+                      <ul style={{ margin: '6px 0 0 0', paddingLeft: '20px', color: '#991b1b' }}>
+                        {selectedSubmission.antiCheatLogs.map((lg, i) => (
+                          <li key={i}>{lg}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  <div style={{ marginBottom: '14px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: '#b45309', marginBottom: '8px' }}>
+                      Writing Part 1 (5 câu viết lại câu):
+                    </div>
+                    {EXAM_DATA.writing.parts[1].items.map((item) => {
+                      const stuAns = (selectedSubmission.answers?.[item.id] || '').trim();
+                      const ok = isRewriteCorrect(item, stuAns);
+                      return (
+                        <div key={item.id} style={{ padding: '8px 12px', border: '1px solid #e2e8f0', borderRadius: '6px', marginBottom: '8px', fontSize: '13px' }}>
+                          <div><strong>{item.first}</strong></div>
+                          <div>Bài thí sinh: <strong style={{ color: ok ? '#15803d' : '#dc2626' }}>{stuAns || '(Trống)'}</strong> {ok ? '✓' : '✗'}</div>
+                          <div style={{ color: '#475569' }}>Đáp án chuẩn: {item.fullAnswer}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: '#b45309', marginBottom: '6px' }}>
+                      Writing Part 2 (Short Note — {countWords(selectedSubmission.answers?.['W2_NOTE'] || '')} từ):
+                    </div>
+                    <div style={{ padding: '12px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', whiteSpace: 'pre-wrap', fontSize: '13.5px' }}>
+                      {(selectedSubmission.answers?.['W2_NOTE'] || '').trim() || '(Chưa nhập Short Note)'}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {adminTab === 'accounts' && (
+            <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '18px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  {[
+                    { key: 'all', label: 'Tất cả (50)' },
+                    { key: 'Chính thức', label: 'Chính thức (20)' },
+                    { key: 'Dự phòng', label: 'Dự phòng (30)' },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => setAdminAccountFilter(f.key)}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        border: '1px solid #cbd5e1',
+                        backgroundColor: adminAccountFilter === f.key ? '#0f172a' : '#f8fafc',
+                        color: adminAccountFilter === f.key ? '#ffffff' : '#334155',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyAccountsList}
+                  style={{ backgroundColor: '#10b981', color: '#ffffff', border: 'none', borderRadius: '6px', padding: '7px 14px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  {copiedAccountsToast ? '✓ Đã sao chép danh sách!' : 'Sao chép danh sách TK & MK'}
+                </button>
+              </div>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                  <thead>
+                    <tr style={{ backgroundColor: '#f8fafc', textAlign: 'left', borderBottom: '2px solid #e2e8f0' }}>
+                      <th style={{ padding: '9px' }}>STT</th>
+                      <th style={{ padding: '9px' }}>Nhóm</th>
+                      <th style={{ padding: '9px' }}>SBD</th>
+                      <th style={{ padding: '9px' }}>Tài khoản</th>
+                      <th style={{ padding: '9px' }}>Mật khẩu</th>
+                      <th style={{ padding: '9px' }}>Trạng thái thi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredAccounts.map((acc, idx) => {
+                      const hasSubmitted = submittedUsernames.has(acc.username);
+                      return (
+                        <tr key={acc.username} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '9px' }}>{idx + 1}</td>
+                          <td style={{ padding: '9px' }}>
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                padding: '2px 8px',
+                                borderRadius: '999px',
+                                backgroundColor: acc.group === 'Chính thức' ? '#dbeafe' : '#fef3c7',
+                                color: acc.group === 'Chính thức' ? '#1d4ed8' : '#92400e',
+                              }}
+                            >
+                              {acc.group}
+                            </span>
+                          </td>
+                          <td style={{ padding: '9px', fontWeight: 600 }}>{acc.sbd}</td>
+                          <td style={{ padding: '9px', fontFamily: 'monospace', fontWeight: 700 }}>{acc.username}</td>
+                          <td style={{ padding: '9px', fontFamily: 'monospace' }}>{acc.password}</td>
+                          <td style={{ padding: '9px', fontWeight: 700, color: hasSubmitted ? '#16a34a' : '#64748b' }}>
+                            {hasSubmitted ? '✓ Đã nộp bài' : 'Chưa nộp'}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   if (screen === 'pretest') {
     return (
       <section
@@ -1671,8 +2177,7 @@ export default function FobiB1ExamPage() {
               </button>
             </div>
             <div style={{ fontSize: '14px', lineHeight: 1.7 }}>
-              <div>Họ tên: <strong>{currentUser.fullName}</strong></div>
-              <div>Tài khoản: <strong>{currentUser.username}</strong></div>
+              <div>Thí sinh: <strong>{currentUser.username}</strong> ({currentUser.group})</div>
               <div>SBD: <strong>{currentUser.sbd}</strong></div>
             </div>
             {mediaNote && <div style={{ fontSize: '12px', color: '#fde68a' }}>{mediaNote}</div>}
@@ -1701,6 +2206,9 @@ export default function FobiB1ExamPage() {
                 type="button"
                 onClick={() => {
                   stopCamera();
+                  setViolationCount(0);
+                  setAntiCheatLogs([]);
+                  setAntiCheatWarning(null);
                   setLockedSkills({});
                   setCurrentSkill('listening');
                   setCurrentPart(1);
@@ -1740,7 +2248,11 @@ export default function FobiB1ExamPage() {
               <li><strong>Writing (25&apos;):</strong> Viết lại câu 5 câu (2đ/câu = 10 điểm) + Short Note (20 điểm) = 30 điểm</li>
               <li><strong>Speaking:</strong> Part 1 (2&apos;) + Part 2 (5&apos;) — Tổng 20 điểm</li>
             </ul>
-            <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>2. KIỂM TRA MICRO</h3>
+            <h3 style={{ margin: '0 0 8px 0', color: '#fca5a5', textDecoration: 'underline' }}>2. QUY ĐỊNH CHỐNG GIAN LẬN / CHỤP MÀN HÌNH</h3>
+            <p style={{ margin: '0 0 14px 0', color: '#fee2e2' }}>
+              Không chụp màn hình, không sao chép đề, không chuyển tab hoặc mở ứng dụng khác trong suốt quá trình làm bài. Mọi thao tác vi phạm đều được hệ thống cảnh báo và ghi nhận lại.
+            </p>
+            <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>3. KIỂM TRA MICRO</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <button
                 type="button"
@@ -1792,7 +2304,7 @@ export default function FobiB1ExamPage() {
                 Kết Quả Bài Thi — Đề số {examNumber} (Tổng: {resultData.totalScore}/100)
               </h1>
               <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
-                Thí sinh: <strong>{currentUser.fullName}</strong> ({currentUser.sbd})
+                Thí sinh: <strong>{currentUser.username}</strong> ({currentUser.sbd}) • Cảnh báo vi phạm: <strong style={{ color: violationCount > 0 ? '#dc2626' : '#16a34a' }}>{violationCount}</strong>
               </p>
             </div>
             <button
@@ -1800,6 +2312,8 @@ export default function FobiB1ExamPage() {
               onClick={() => {
                 setAnswers({});
                 setAudioPlayedParts({});
+                setViolationCount(0);
+                setAntiCheatLogs([]);
                 setResultData(null);
                 setScreen('login');
               }}
@@ -1819,7 +2333,6 @@ export default function FobiB1ExamPage() {
             ))}
           </div>
 
-          {/* Khu vực Đáp án & Giải thích chi tiết */}
           <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 2px 6px rgba(0,0,0,0.04)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc' }}>
               {reviewTabs.map((t) => {
@@ -2080,15 +2593,33 @@ export default function FobiB1ExamPage() {
   const w1Stats = getPartStats('writing', 1);
 
   return (
-    <section style={{ height: '100vh', width: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', overflow: 'hidden', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <section
+      style={{
+        height: '100vh',
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        backgroundColor: '#ffffff',
+        overflow: 'hidden',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        userSelect: 'none',
+        WebkitUserSelect: 'none',
+        position: 'relative',
+      }}
+    >
       <audio ref={audioRef} preload="none" />
 
       <header style={{ height: '46px', backgroundColor: '#e5e7eb', borderBottom: '1px solid #cbd5e1', padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>{currentUser.fullName}</span>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>{currentUser.username} ({currentUser.sbd})</span>
           <span style={{ fontSize: '11px', backgroundColor: '#e2e8f0', color: '#334155', fontWeight: 600, padding: '2px 8px', borderRadius: '4px', border: '1px solid #cbd5e1' }}>
             Đề {examNumber} (TEST 1)
           </span>
+          {violationCount > 0 && (
+            <span style={{ fontSize: '11px', backgroundColor: '#fee2e2', color: '#b91c1c', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', border: '1px solid #fca5a5' }}>
+              ⚠ Cảnh báo: {violationCount}
+            </span>
+          )}
         </div>
 
         <div
@@ -2129,7 +2660,16 @@ export default function FobiB1ExamPage() {
         </div>
       </header>
 
-      <main style={{ flex: 1, overflowY: (currentSkill === 'reading' && currentPart >= 2) || (currentSkill === 'listening' && currentPart === 3) ? 'hidden' : 'auto', backgroundColor: '#f8fafc', padding: '16px 20px' }}>
+      <main
+        style={{
+          flex: 1,
+          overflowY: (currentSkill === 'reading' && currentPart >= 2) || (currentSkill === 'listening' && currentPart === 3) ? 'hidden' : 'auto',
+          backgroundColor: '#f8fafc',
+          padding: '16px 20px',
+          filter: antiCheatWarning ? 'blur(8px)' : 'none',
+          transition: 'filter 120ms ease',
+        }}
+      >
         {currentSkill === 'listening' && (() => {
           const partData = EXAM_DATA.listening.parts[currentPart];
           const playedOnce = Boolean(audioPlayedParts[currentPart]);
@@ -2393,6 +2933,8 @@ export default function FobiB1ExamPage() {
                     color: '#0f172a',
                     outline: 'none',
                     boxSizing: 'border-box',
+                    userSelect: 'text',
+                    WebkitUserSelect: 'text',
                   }}
                 />
               </div>
@@ -2434,7 +2976,18 @@ export default function FobiB1ExamPage() {
                 rows={8}
                 value={text}
                 onChange={(e) => setAnswers((prev) => ({ ...prev, W2_NOTE: e.target.value }))}
-                style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px', fontSize: '14px', color: '#0f172a', outline: 'none' }}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  border: '1px solid #cbd5e1',
+                  borderRadius: '6px',
+                  padding: '12px',
+                  fontSize: '14px',
+                  color: '#0f172a',
+                  outline: 'none',
+                  userSelect: 'text',
+                  WebkitUserSelect: 'text',
+                }}
               />
             </div>
           );
@@ -2699,6 +3252,60 @@ export default function FobiB1ExamPage() {
           </button>
         )}
       </footer>
+
+      {antiCheatWarning && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(127, 29, 29, 0.82)',
+            zIndex: 70,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              border: '3px solid #dc2626',
+              borderRadius: '10px',
+              maxWidth: '460px',
+              width: '100%',
+              padding: '24px',
+              textAlign: 'center',
+              boxShadow: '0 24px 40px rgba(0,0,0,0.35)',
+            }}
+          >
+            <div style={{ fontSize: '18px', fontWeight: 800, color: '#dc2626', marginBottom: '10px' }}>
+              ⚠ CẢNH BÁO VI PHẠM QUY CHẾ THI
+            </div>
+            <p style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>
+              {antiCheatWarning.reason}
+            </p>
+            <p style={{ margin: '0 0 14px 0', fontSize: '13px', color: '#475569', lineHeight: 1.55 }}>
+              Hệ thống không cho phép chụp màn hình, sao chép hoặc rời tab khi làm bài. Lần vi phạm thứ <strong>{violationCount}</strong> lúc <strong>{antiCheatWarning.timeStr}</strong> đã được ghi nhận cho giáo viên.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAntiCheatWarning(null)}
+              style={{
+                backgroundColor: '#dc2626',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '999px',
+                padding: '9px 24px',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              Tôi đã hiểu &amp; quay lại làm bài
+            </button>
+          </div>
+        </div>
+      )}
 
       {saveToast && (
         <div style={{ position: 'fixed', top: '64px', left: '50%', transform: 'translateX(-50%)', zIndex: 50, backgroundColor: '#43a047', color: '#ffffff', padding: '8px 20px', borderRadius: '4px', fontSize: '13px', fontWeight: 700 }}>
