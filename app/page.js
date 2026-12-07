@@ -1,630 +1,478 @@
 'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
-import { INITIAL_ACCOUNTS, TEACHER_ADMIN } from '../data/accounts';
+import { TEACHER_ADMIN, INITIAL_ACCOUNTS } from '../data/accounts';
 import { TEST1_DATA } from '../data/test1Data';
 
-// Trình phát Audio tùy chỉnh giống hệt giao diện Test-English (Lùi 5s / Play / Tới 5s / Thanh trượt / Âm lượng)
-function CustomAudioPlayer({ src }) {
-  const audioRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
+const SKILL_DURATIONS = {
+  listening: 25 * 60, // 25 phút
+  reading: 45 * 60,   // 45 phút
+  writing: 30 * 60,   // 30 phút
+};
 
-  useEffect(() => {
-    setIsPlaying(false);
-    setCurrentTime(0);
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.load();
-    }
-  }, [src]);
-
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
-    }
-  };
-
-  const skip = (sec) => {
-    if (!audioRef.current) return;
-    const next = Math.max(0, Math.min(duration || 0, audioRef.current.currentTime + sec));
-    audioRef.current.currentTime = next;
-    setCurrentTime(next);
-  };
-
-  const fmt = (t) => {
-    if (!t || isNaN(t)) return '00:00';
-    const m = Math.floor(t / 60).toString().padStart(2, '0');
-    const s = Math.floor(t % 60).toString().padStart(2, '0');
-    return `${m}:${s}`;
-  };
-
-  return (
-    <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 12, padding: '10px 18px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 18, boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}>
-      <audio
-        ref={audioRef}
-        src={src}
-        onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)}
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
-        onEnded={() => setIsPlaying(false)}
-      />
-
-      <button onClick={() => skip(-5)} title="Lùi 5 giây" style={{ width: 34, height: 34, borderRadius: '50%', border: '2px solid #0f4c5c', background: '#fff', color: '#0f4c5c', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>
-        ↺5
-      </button>
-
-      <button onClick={togglePlay} title={isPlaying ? 'Tạm dừng' : 'Phát'} style={{ width: 44, height: 44, borderRadius: '50%', border: 'none', background: '#38b2ac', color: '#fff', fontSize: 18, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        {isPlaying ? '❚❚' : '▶'}
-      </button>
-
-      <button onClick={() => skip(5)} title="Tới 5 giây" style={{ width: 34, height: 34, borderRadius: '50%', border: '2px solid #0f4c5c', background: '#fff', color: '#0f4c5c', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>
-        ↻5
-      </button>
-
-      <span style={{ fontSize: 14, fontWeight: 700, color: '#334155', minWidth: 46 }}>
-        {fmt(currentTime)}
-      </span>
-
-      <input
-        type="range"
-        min={0}
-        max={duration || 100}
-        step={0.1}
-        value={currentTime}
-        onChange={(e) => {
-          const val = Number(e.target.value);
-          if (audioRef.current) audioRef.current.currentTime = val;
-          setCurrentTime(val);
-        }}
-        style={{ flex: 1, minWidth: 140, accentColor: '#38b2ac', cursor: 'pointer' }}
-      />
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <span style={{ color: '#38b2ac', fontSize: 16 }}>🔊</span>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={volume}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            if (audioRef.current) audioRef.current.volume = v;
-            setVolume(v);
-          }}
-          style={{ width: 70, accentColor: '#38b2ac', cursor: 'pointer' }}
-        />
-      </div>
-    </div>
-  );
-}
-
-export default function FullB1MockExam() {
+export default function B1FullSimulationApp() {
+  // Tài khoản & Đăng nhập
   const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS);
   const [teacherPass, setTeacherPass] = useState(TEACHER_ADMIN.defaultPassword);
-  const [submissionsLog, setSubmissionsLog] = useState([]);
-
-  const [screen, setScreen] = useState('login'); // login | exam | result | teacher
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginError, setLoginError] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
+  const [isTeacher, setIsTeacher] = useState(false);
 
-  // Modal đổi mật khẩu
-  const [showPwdModal, setShowPwdModal] = useState(false);
-  const [pwdUser, setPwdUser] = useState('');
-  const [oldPwd, setOldPwd] = useState('');
-  const [newPwd, setNewPwd] = useState('');
-  const [pwdMsg, setPwdMsg] = useState('');
+  const [loginUser, setLoginUser] = useState('');
+  const [loginPass, setLoginPass] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [showChangePass, setShowChangePass] = useState(false);
+  const [cpUser, setCpUser] = useState('');
+  const [cpOldPass, setCpOldPass] = useState('');
+  const [cpNewPass, setCpNewPass] = useState('');
+  const [cpMsg, setCpMsg] = useState('');
 
-  // Điều hướng kỹ năng & phần thi: L1, L2, L3, R1, R2, R3, W1, W2, S1, S2
-  const [activeTab, setActiveTab] = useState('L1');
-  const [timeLeft, setTimeLeft] = useState(5400); // 90 phút tổng bài thi 4 kỹ năng
+  // Trạng thái phòng thi tách từng kỹ năng tuần tự
+  const [examStage, setExamStage] = useState('intro');
+  const [subPart, setSubPart] = useState(1);
+  const [timeLeft, setTimeLeft] = useState(SKILL_DURATIONS.listening);
 
-  // Trạng thái câu trả lời của thí sinh
-  const [mcqAnswers, setMcqAnswers] = useState({}); // { 1: 'B', ..., 40: 'D' }
-  const [w1Ans, setW1Ans] = useState(['', '', '', '', '']);
-  const [w2Text, setW2Text] = useState('');
-  const [speakingNotes, setSpeakingNotes] = useState('');
+  // Bài làm thí sinh
+  const [mcqAnswers, setMcqAnswers] = useState({});
+  const [wPart1, setWPart1] = useState(['', '', '', '', '']);
+  const [wPart2, setWPart2] = useState('');
+  const [spNotesP1, setSpNotesP1] = useState('');
+  const [spNotesP2, setSpNotesP2] = useState('');
 
-  // Chống gian lận (thu bài tự động lần 3)
-  const [isBlurred, setIsBlurred] = useState(false);
-  const [violationCount, setViolationCount] = useState(0);
-  const [autoSubmittedByViolation, setAutoSubmittedByViolation] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
-  const [confirmModal, setConfirmModal] = useState(false);
+  // Trình phát Audio Listening
+  const audioRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioTime, setAudioTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
 
-  // Kết quả chấm
-  const [isGrading, setIsGrading] = useState(false);
-  const [report, setReport] = useState(null);
-  const [aiResult, setAiResult] = useState(null);
-  const [showAnswerKey, setShowAnswerKey] = useState(false);
+  // Ghi âm thực tế (MediaRecorder) + Sóng âm động cho Speaking
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
+  const [spP1AudioUrl, setSpP1AudioUrl] = useState(null);
+  const [spP2AudioUrl, setSpP2AudioUrl] = useState(null);
+  const [micStatus, setMicStatus] = useState('');
+  const [waveBars, setWaveBars] = useState(Array(28).fill(15));
 
-  // Tải danh sách tài khoản đã đổi mật khẩu từ localStorage
+  // Chống gian lận
+  const [violations, setViolations] = useState(0);
+  const [cheatWarning, setCheatWarning] = useState('');
+
+  // Nộp bài & Kết quả
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [gradingResult, setGradingResult] = useState(null);
+  const [submissionLogs, setSubmissionLogs] = useState([]);
+
   useEffect(() => {
     try {
-      const savedAcc = localStorage.getItem('fobi_b1_accounts_v1');
+      const savedAcc = localStorage.getItem('fobi_b1_accounts');
+      const savedTPass = localStorage.getItem('fobi_b1_teacher_pass');
+      const savedLogs = localStorage.getItem('fobi_b1_logs');
       if (savedAcc) setAccounts(JSON.parse(savedAcc));
-      const savedLogs = localStorage.getItem('fobi_b1_logs_v1');
-      if (savedLogs) setSubmissionsLog(JSON.parse(savedLogs));
-      const savedTPwd = localStorage.getItem('fobi_b1_teacher_pwd');
-      if (savedTPwd) setTeacherPass(savedTPwd);
-    } catch (_) {}
+      if (savedTPass) setTeacherPass(savedTPass);
+      if (savedLogs) setSubmissionLogs(JSON.parse(savedLogs));
+    } catch (e) {}
   }, []);
 
-  const latestRef = useRef({
-    mcqAnswers,
-    w1Ans,
-    w2Text,
-    speakingNotes,
-    currentUser,
-    violationCount: 0,
-    isSubmitting: false
-  });
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const u = loginUser.trim();
+    const p = loginPass.trim();
+    if (u === TEACHER_ADMIN.username && p === teacherPass) {
+      setIsTeacher(true);
+      setCurrentUser({ username: u, fullName: TEACHER_ADMIN.fullName, sbd: 'ADMIN' });
+      setLoginError('');
+      return;
+    }
+    const found = accounts.find((acc) => acc.username === u && acc.password === p);
+    if (found) {
+      setIsTeacher(false);
+      setCurrentUser(found);
+      setLoginError('');
+      setExamStage('intro');
+    } else {
+      setLoginError('Sai tên đăng nhập hoặc mật khẩu. Vui lòng kiểm tra lại.');
+    }
+  };
+
+  const handleChangePassword = (e) => {
+    e.preventDefault();
+    const u = cpUser.trim();
+    if (u === TEACHER_ADMIN.username) {
+      if (cpOldPass !== teacherPass) return setCpMsg('Mật khẩu cũ không đúng.');
+      if (cpNewPass.length < 4) return setCpMsg('Mật khẩu mới cần ít nhất 4 ký tự.');
+      setTeacherPass(cpNewPass);
+      localStorage.setItem('fobi_b1_teacher_pass', cpNewPass);
+      setCpMsg('Đã đổi mật khẩu Giáo viên thành công!');
+      return;
+    }
+    const idx = accounts.findIndex((a) => a.username === u);
+    if (idx === -1) return setCpMsg('Không tìm thấy tên tài khoản này.');
+    if (accounts[idx].password !== cpOldPass) return setCpMsg('Mật khẩu cũ không đúng.');
+    if (cpNewPass.length < 4) return setCpMsg('Mật khẩu mới cần ít nhất 4 ký tự.');
+    const updated = [...accounts];
+    updated[idx] = { ...updated[idx], password: cpNewPass };
+    setAccounts(updated);
+    localStorage.setItem('fobi_b1_accounts', JSON.stringify(updated));
+    setCpMsg(`Đã đổi mật khẩu cho tài khoản ${u} thành công!`);
+  };
+
+  const startRecording = async (partNumber) => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        if (partNumber === 1) setSpP1AudioUrl(url);
+        if (partNumber === 2) setSpP2AudioUrl(url);
+        stream.getTracks().forEach((t) => t.stop());
+      };
+      recorder.start();
+      mediaRecorderRef.current = recorder;
+      setMicStatus('Đang thu âm trực tiếp từ Micro...');
+    } catch (err) {
+      setMicStatus('Chế độ mô phỏng thu âm (Trình duyệt chưa cấp quyền Micro hoặc không có Mic).');
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    setMicStatus('');
+  };
 
   useEffect(() => {
-    latestRef.current = {
-      ...latestRef.current,
-      mcqAnswers,
-      w1Ans,
-      w2Text,
-      speakingNotes,
-      currentUser,
-      violationCount
-    };
-  }, [mcqAnswers, w1Ans, w2Text, speakingNotes, currentUser, violationCount]);
+    if (examStage !== 'speaking_p1' && examStage !== 'speaking_p2_rec') return;
+    const waveTimer = setInterval(() => {
+      setWaveBars(Array.from({ length: 28 }, () => Math.floor(Math.random() * 80) + 12));
+    }, 180);
+    return () => clearInterval(waveTimer);
+  }, [examStage]);
+
+  const goToStage = (nextStage) => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
+    stopRecording();
+
+    if (nextStage === 'listening') {
+      setSubPart(1);
+      setTimeLeft(SKILL_DURATIONS.listening);
+    } else if (nextStage === 'reading') {
+      setSubPart(1);
+      setTimeLeft(SKILL_DURATIONS.reading);
+    } else if (nextStage === 'writing') {
+      setSubPart(1);
+      setTimeLeft(SKILL_DURATIONS.writing);
+    } else if (nextStage === 'speaking_wait60') {
+      setTimeLeft(60);
+    } else if (nextStage === 'speaking_prep10') {
+      setTimeLeft(10);
+    } else if (nextStage === 'speaking_p1') {
+      setTimeLeft(120);
+      startRecording(1);
+    } else if (nextStage === 'speaking_p2_prep60') {
+      setTimeLeft(60);
+    } else if (nextStage === 'speaking_p2_rec') {
+      setTimeLeft(240);
+      startRecording(2);
+    }
+    setExamStage(nextStage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   useEffect(() => {
-    if (screen !== 'exam') return;
+    const activeStages = [
+      'listening',
+      'reading',
+      'writing',
+      'speaking_wait60',
+      'speaking_prep10',
+      'speaking_p1',
+      'speaking_p2_prep60',
+      'speaking_p2_rec',
+    ];
+    if (!currentUser || isTeacher || !activeStages.includes(examStage)) return;
+
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleSubmitExam(false);
+          if (examStage === 'listening') goToStage('reading');
+          else if (examStage === 'reading') goToStage('writing');
+          else if (examStage === 'writing') goToStage('speaking_wait60');
+          else if (examStage === 'speaking_wait60') goToStage('speaking_prep10');
+          else if (examStage === 'speaking_prep10') goToStage('speaking_p1');
+          else if (examStage === 'speaking_p1') goToStage('speaking_p2_prep60');
+          else if (examStage === 'speaking_p2_prep60') goToStage('speaking_p2_rec');
+          else if (examStage === 'speaking_p2_rec') handleFinalSubmit(true);
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
+
     return () => clearInterval(timer);
-  }, [screen]);
+  }, [currentUser, isTeacher, examStage]);
 
   useEffect(() => {
-    if (screen !== 'exam') return;
+    const inTest =
+      currentUser &&
+      !isTeacher &&
+      examStage !== 'intro' &&
+      examStage !== 'submitted';
+    if (!inTest) return;
 
-    const triggerAlert = (reason) => {
-      if (latestRef.current.isSubmitting) return;
-      const nextCount = latestRef.current.violationCount + 1;
-      latestRef.current.violationCount = nextCount;
-      setViolationCount(nextCount);
-
-      if (nextCount >= 3) {
-        setAutoSubmittedByViolation(true);
-        handleSubmitExam(true, nextCount);
-        return;
-      }
-      setIsBlurred(true);
-      setToastMsg(`⚠️ CẢNH BÁO LẦN ${nextCount}/3: ${reason}`);
-    };
-
-    const onContext = (e) => e.preventDefault();
-    const onKeyDown = (e) => {
-      if (
-        e.key === 'PrintScreen' ||
-        (e.ctrlKey && ['c', 'p', 's', 'u'].includes(e.key.toLowerCase())) ||
-        e.key === 'F12'
-      ) {
-        e.preventDefault();
-        triggerAlert('Không được phép chụp màn hình hoặc sao chép đề thi!');
+    const handleVisibility = () => {
+      if (document.hidden) {
+        setViolations((v) => {
+          const next = v + 1;
+          if (next >= 3) {
+            handleFinalSubmit(true);
+          } else {
+            setCheatWarning(
+              `CẢNH BÁO VI PHẠM (${next}/3): Bạn vừa rời khỏi màn hình phòng thi! Vi phạm 3 lần hệ thống sẽ tự động thu bài.`
+            );
+          }
+          return next;
+        });
       }
     };
-    const onVisibility = () => {
-      if (document.hidden) triggerAlert('Bạn vừa rời khỏi màn hình phòng thi!');
-    };
-    const onBlur = () => {
-      triggerAlert('Cửa sổ thi mất tiêu điểm!');
-    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [currentUser, isTeacher, examStage]);
 
-    document.addEventListener('contextmenu', onContext);
-    document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('blur', onBlur);
-    return () => {
-      document.removeEventListener('contextmenu', onContext);
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('blur', onBlur);
-    };
-  }, [screen]);
-
-  const formatTime = (sec) => {
-    const m = Math.floor(sec / 60).toString().padStart(2, '0');
-    const s = (sec % 60).toString().padStart(2, '0');
-    return `${m} : ${s}`;
+  const formatMMSS = (sec) => {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
   };
 
-  const handleLogin = (e) => {
-    e.preventDefault();
-    const u = username.trim().toLowerCase();
-    const p = password.trim();
+  const handleFinalSubmit = async (auto = false) => {
+    if (isSubmitting || examStage === 'submitted') return;
+    stopRecording();
+    setIsSubmitting(true);
+    setExamStage('submitted');
 
-    if (u === TEACHER_ADMIN.username && p === teacherPass) {
-      setLoginError('');
-      setScreen('teacher');
-      return;
-    }
-
-    const found = accounts.find((acc) => acc.username.toLowerCase() === u && acc.password === p);
-    if (!found) {
-      setLoginError('Tài khoản hoặc mật khẩu không chính xác!');
-      return;
-    }
-
-    setLoginError('');
-    setCurrentUser(found);
-    setMcqAnswers({});
-    setW1Ans(['', '', '', '', '']);
-    setW2Text('');
-    setSpeakingNotes('');
-    setViolationCount(0);
-    setAutoSubmittedByViolation(false);
-    setIsBlurred(false);
-    setTimeLeft(5400);
-    setActiveTab('L1');
-    latestRef.current = {
-      mcqAnswers: {},
-      w1Ans: ['', '', '', '', ''],
-      w2Text: '',
-      speakingNotes: '',
-      currentUser: found,
-      violationCount: 0,
-      isSubmitting: false
-    };
-    setScreen('exam');
-  };
-
-  const handleChangePassword = (e) => {
-    e.preventDefault();
-    const u = pwdUser.trim().toLowerCase();
-    if (!newPwd.trim() || newPwd.trim().length < 4) {
-      setPwdMsg('❌ Mật khẩu mới phải có ít nhất 4 ký tự.');
-      return;
-    }
-
-    if (u === TEACHER_ADMIN.username && oldPwd.trim() === teacherPass) {
-      setTeacherPass(newPwd.trim());
-      localStorage.setItem('fobi_b1_teacher_pwd', newPwd.trim());
-      setPwdMsg('✔ Đổi mật khẩu Giáo viên thành công!');
-      return;
-    }
-
-    const idx = accounts.findIndex((a) => a.username.toLowerCase() === u && a.password === oldPwd.trim());
-    if (idx === -1) {
-      setPwdMsg('❌ Tên tài khoản hoặc mật khẩu cũ không đúng!');
-      return;
-    }
-
-    const updated = [...accounts];
-    updated[idx] = { ...updated[idx], password: newPwd.trim() };
-    setAccounts(updated);
-    localStorage.setItem('fobi_b1_accounts_v1', JSON.stringify(updated));
-    setPwdMsg(`✔ Đã cập nhật mật khẩu mới cho tài khoản ${updated[idx].username}!`);
-  };
-
-  const normalizeSentence = (str) =>
-    (str || '')
-      .toLowerCase()
-      .replace(/[.,!?;:'"()]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-  const evaluateFullTest = (snap) => {
-    // 1. Chấm Listening (20 câu -> thang 10)
     const allListeningQ = [
       ...TEST1_DATA.listening.part1.questions,
       ...TEST1_DATA.listening.part2.questions,
-      ...TEST1_DATA.listening.part3.questions
+      ...TEST1_DATA.listening.part3.questions,
     ];
     let lCorrect = 0;
-    const listeningDetails = allListeningQ.map((q) => {
-      const userChoice = snap.mcqAnswers[q.id] || '';
-      const isRight = userChoice === q.correct;
-      if (isRight) lCorrect += 1;
-      return { id: q.id, userChoice, correct: q.correct, isRight, explanation: q.explanation };
+    const auditLines = [];
+    allListeningQ.forEach((q) => {
+      const ans = mcqAnswers[q.id] || '-';
+      const ok = ans === q.correct;
+      if (ok) lCorrect++;
+      auditLines.push(`Q${q.id}:${ans}${ok ? '(Đ)' : `(S-${q.correct})`}`);
     });
-    const listeningScore10 = Number(((lCorrect / 20) * 10).toFixed(1));
 
-    // 2. Chấm Reading (20 câu -> thang 10)
     const allReadingQ = [
-      ...TEST1_DATA.reading.part1,
+      ...TEST1_DATA.reading.part1.questions,
       ...TEST1_DATA.reading.part2.questions,
-      ...TEST1_DATA.reading.part3.questions
+      ...TEST1_DATA.reading.part3.questions,
     ];
     let rCorrect = 0;
-    const readingDetails = allReadingQ.map((q) => {
-      const userChoice = snap.mcqAnswers[q.id] || '';
-      const isRight = userChoice === q.correct;
-      if (isRight) rCorrect += 1;
-      return { id: q.id, userChoice, correct: q.correct, isRight, explanation: q.explanation };
-    });
-    const readingScore10 = Number(((rCorrect / 20) * 10).toFixed(1));
-
-    // 3. Chấm sơ bộ Writing Part 1 (5 câu linh hoạt)
-    let w1Correct = 0;
-    const w1Details = TEST1_DATA.writing.part1.map((q, idx) => {
-      const uAns = (snap.w1Ans[idx] || '').trim();
-      const normU = normalizeSentence(uAns);
-      const normPre = normalizeSentence(q.prefix);
-      const normSuf = normalizeSentence(q.suffix);
-
-      const variants = q.sampleAnswer.split('/').map((v) => normalizeSentence(v));
-      const validSet = new Set();
-      variants.forEach((v) => {
-        validSet.add(v);
-        validSet.add(normalizeSentence(`${normPre} ${v} ${normSuf}`));
-        validSet.add(normalizeSentence(`${normPre} ${v}`));
-        validSet.add(normalizeSentence(`${v} ${normSuf}`));
-      });
-
-      const ok = normU.length > 0 && validSet.has(normU);
-      if (ok) w1Correct += 1;
-      return { id: q.id, userAnswer: uAns, isRight: ok, sampleAnswer: q.sampleAnswer, grammarNote: q.grammarNote };
+    allReadingQ.forEach((q) => {
+      const ans = mcqAnswers[q.id] || '-';
+      const ok = ans === q.correct;
+      if (ok) rCorrect++;
+      auditLines.push(`Q${q.id}:${ans}${ok ? '(Đ)' : `(S-${q.correct})`}`);
     });
 
-    const words = snap.w2Text.trim() ? snap.w2Text.trim().split(/\s+/).length : 0;
-    const estW2 = words === 0 ? 0 : words >= 32 && words <= 48 ? 16 : 11;
-    const w1Pts = w1Correct * 2;
-    const writingScore10 = Number((((w1Pts + estW2) / 30) * 10).toFixed(1));
+    const listeningScore10 = ((lCorrect / 20) * 10).toFixed(1);
+    const readingScore10 = ((rCorrect / 20) * 10).toFixed(1);
 
-    return {
-      lCorrect,
-      listeningScore10,
-      listeningDetails,
-      rCorrect,
-      readingScore10,
-      readingDetails,
-      w1Correct,
-      w1Details,
-      words,
-      writingScore10
-    };
-  };
-
-  const handleSubmitExam = async (forcedByViolation = false, finalViolations = null) => {
-    if (latestRef.current.isSubmitting) return;
-    latestRef.current.isSubmitting = true;
-
-    const snap = latestRef.current;
-    const vCount = finalViolations !== null ? finalViolations : snap.violationCount;
-    setConfirmModal(false);
-    setIsBlurred(false);
-
-    const evalRes = evaluateFullTest(snap);
-    setReport(evalRes);
-    setScreen('result');
-    setIsGrading(true);
-
-    // Tạo chuỗi kiểm soát chi tiết từng câu trả lời (Q1..Q40 + Writing)
-    const answerAuditString = Array.from({ length: 40 }, (_, i) => {
-      const qNum = i + 1;
-      const ans = snap.mcqAnswers[qNum] || '-';
-      return `Q${qNum}:${ans}`;
-    }).join(', ');
-
-    const logRecord = {
-      timestamp: new Date().toLocaleString('vi-VN'),
-      username: snap.currentUser.username,
-      fullName: snap.currentUser.fullName,
-      sbd: snap.currentUser.sbd,
-      listening: `${evalRes.listeningScore10}/10 (${evalRes.lCorrect}/20)`,
-      reading: `${evalRes.readingScore10}/10 (${evalRes.rCorrect}/20)`,
-      writing: `${evalRes.writingScore10}/10`,
-      violations: forcedByViolation ? `TỰ THU BÀI (${vCount}/3)` : `${vCount} lần`,
-      mcqAudit: answerAuditString,
-      w1Text: snap.w1Ans.join(' | '),
-      w2Text: snap.w2Text
-    };
-
-    const nextLogs = [logRecord, ...submissionsLog];
-    setSubmissionsLog(nextLogs);
-    try {
-      localStorage.setItem('fobi_b1_logs_v1', JSON.stringify(nextLogs));
-    } catch (_) {}
-
+    let aiRes = { part1Score: 0, part2Score: 0, totalScore30: 0, improvedSample: '' };
     try {
       const res = await fetch('/api/grade-test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          studentName: `${snap.currentUser.fullName} [${snap.currentUser.username}]`,
-          sbd: snap.currentUser.sbd,
-          testTitle: `${TEST1_DATA.testTitle} (${logRecord.violations})`,
-          listeningScore10: evalRes.listeningScore10,
-          readingScore10: evalRes.readingScore10,
-          mcqAudit: answerAuditString,
+          studentName: `${currentUser.fullName} (${currentUser.username})`,
+          sbd: currentUser.sbd,
+          testTitle: TEST1_DATA.testTitle + (auto ? ' [Tự động nộp]' : ''),
+          listeningScore10: `${listeningScore10} (${lCorrect}/20)`,
+          readingScore10: `${readingScore10} (${rCorrect}/20)`,
+          mcqAudit: auditLines.join(', '),
           part1Questions: TEST1_DATA.writing.part1,
-          part1Answers: snap.w1Ans,
+          part1Answers: wPart1,
           part2Prompt: TEST1_DATA.writing.part2.prompt,
-          part2Text: snap.w2Text,
-          speakingNotes: snap.speakingNotes
-        })
+          part2Text: wPart2,
+          speakingNotes: `Part 1 (2'): ${spNotesP1 || '(Thu âm trực tiếp)'} | Part 2 (5'): ${spNotesP2 || '(Thu âm trực tiếp)'}`,
+        }),
       });
       if (res.ok) {
-        const data = await res.json();
-        setAiResult(data);
+        aiRes = await res.json();
       }
-    } catch (e) {
-      console.warn('AI background fallback:', e);
-    } finally {
-      setIsGrading(false);
-    }
+    } catch (e) {}
+
+    const summary = {
+      time: new Date().toLocaleString('vi-VN'),
+      student: `${currentUser.fullName} (${currentUser.username})`,
+      sbd: currentUser.sbd,
+      lCorrect,
+      listeningScore10,
+      rCorrect,
+      readingScore10,
+      aiRes,
+    };
+    setGradingResult(summary);
+
+    const nextLogs = [summary, ...submissionLogs];
+    setSubmissionLogs(nextLogs);
+    try {
+      localStorage.setItem('fobi_b1_logs', JSON.stringify(nextLogs));
+    } catch (e) {}
+    setIsSubmitting(false);
   };
 
-  // ================= MÀN HÌNH 1: ĐĂNG NHẬP & ĐỔI MẬT KHẨU =================
-  if (screen === 'login') {
+  // ================= MÀN HÌNH ĐĂNG NHẬP =================
+  if (!currentUser) {
     return (
-      <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #2b6cb0 0%, #553c9a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Arial, sans-serif', color: '#fff', padding: 20 }}>
-        <div style={{ width: 920, maxWidth: '100%', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 30, background: 'rgba(255,255,255,0.08)', padding: 36, borderRadius: 16 }}>
-          <div style={{ flex: '1 1 340px', textAlign: 'center' }}>
-            <div style={{ fontSize: 52, marginBottom: 8 }}>❖</div>
-            <h1 style={{ fontSize: 34, margin: 0, fontWeight: 800, letterSpacing: 1 }}>FOBI B1 NNKC</h1>
-            <p style={{ fontSize: 16, opacity: 0.9, marginTop: 8 }}>
-              Hệ thống thi giả lập 4 kỹ năng chuẩn định dạng<br />
-              <strong>TEST 1 — Listening • Reading • Writing • Speaking</strong>
-            </p>
-            <div style={{ marginTop: 20, background: 'rgba(0,0,0,0.2)', padding: 14, borderRadius: 10, fontSize: 13, lineHeight: 1.6 }}>
-              • Tài khoản chính thức: <strong>hv01 – hv20</strong><br />
-              • Tài khoản dự phòng: <strong>dp01 – dp30</strong><br />
-              • Cổng kiểm soát giáo viên: <strong>thaytuan</strong>
-            </div>
+      <div style={{ minHeight: '100vh', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui, sans-serif', padding: 16 }}>
+        <div style={{ background: '#fff', borderRadius: 12, boxShadow: '0 10px 25px rgba(0,0,0,0.08)', maxWidth: 440, width: '100%', overflow: 'hidden' }}>
+          <div style={{ background: '#ea580c', color: '#fff', padding: '20px 24px', textAlign: 'center' }}>
+            <div style={{ fontSize: 12, letterSpacing: 1.5, fontWeight: 700, opacity: 0.9 }}>FOBI B1 NNKC SIMULATION</div>
+            <h1 style={{ margin: '6px 0 0', fontSize: 22 }}>PHÒNG THI MÔ PHỎNG 4 KỸ NĂNG</h1>
           </div>
 
-          <form onSubmit={handleLogin} style={{ flex: '1 1 340px', background: 'rgba(255,255,255,0.12)', padding: 30, borderRadius: 12 }}>
-            <h3 style={{ marginTop: 0, marginBottom: 18, textAlign: 'center' }}>ĐĂNG NHẬP PHÒNG THI</h3>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Tên đăng nhập (vd: hv01)"
-              style={{ width: '100%', background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.35)', borderRadius: 8, color: '#fff', padding: '11px 14px', marginBottom: 14, fontSize: 15, outline: 'none' }}
-            />
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mật khẩu riêng"
-              style={{ width: '100%', background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.35)', borderRadius: 8, color: '#fff', padding: '11px 14px', marginBottom: 16, fontSize: 15, outline: 'none' }}
-            />
-            {loginError && <div style={{ color: '#feb2b2', fontSize: 13, marginBottom: 12 }}>{loginError}</div>}
-            <button
-              type="submit"
-              style={{ width: '100%', padding: '12px', borderRadius: 24, border: 'none', background: '#1cc88a', color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer', marginBottom: 12 }}
-            >
-              VÀO THI NGAY
-            </button>
-            <div style={{ textAlign: 'center' }}>
+          {!showChangePass ? (
+            <form onSubmit={handleLogin} style={{ padding: 24 }}>
+              <label style={{ display: 'block', fontWeight: 600, fontSize: 14, marginBottom: 6 }}>Tên đăng nhập</label>
+              <input
+                value={loginUser}
+                onChange={(e) => setLoginUser(e.target.value)}
+                placeholder="Nhập tài khoản (vd: hv01)"
+                required
+                style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 14, boxSizing: 'border-box' }}
+              />
+              <label style={{ display: 'block', fontWeight: 600, fontSize: 14, marginBottom: 6 }}>Mật khẩu</label>
+              <input
+                type="password"
+                value={loginPass}
+                onChange={(e) => setLoginPass(e.target.value)}
+                placeholder="Nhập mật khẩu"
+                required
+                style={{ width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 16, boxSizing: 'border-box' }}
+              />
+              {loginError && <div style={{ color: '#dc2626', fontSize: 13, marginBottom: 12 }}>{loginError}</div>}
               <button
-                type="button"
-                onClick={() => {
-                  setPwdUser(username);
-                  setOldPwd('');
-                  setNewPwd('');
-                  setPwdMsg('');
-                  setShowPwdModal(true);
-                }}
-                style={{ background: 'transparent', border: 'none', color: '#cbd5e1', textDecoration: 'underline', fontSize: 13, cursor: 'pointer' }}
+                type="submit"
+                style={{ width: '100%', background: '#0284c7', color: '#fff', border: 'none', padding: '12px', borderRadius: 8, fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
               >
-                Đổi mật khẩu tài khoản
+                ĐĂNG NHẬP PHÒNG THI
               </button>
-            </div>
-          </form>
-        </div>
-
-        {/* Modal đổi mật khẩu */}
-        {showPwdModal && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16 }}>
-            <form onSubmit={handleChangePassword} style={{ background: '#fff', color: '#1e293b', padding: 26, borderRadius: 12, width: 400, maxWidth: '100%' }}>
-              <h3 style={{ marginTop: 0 }}>Đổi Mật Khẩu Tài Khoản</h3>
-              <input
-                value={pwdUser}
-                onChange={(e) => setPwdUser(e.target.value)}
-                placeholder="Tên tài khoản (vd: hv01)"
-                style={{ width: '100%', padding: 10, marginBottom: 10, borderRadius: 6, border: '1px solid #cbd5e1' }}
-              />
-              <input
-                type="password"
-                value={oldPwd}
-                onChange={(e) => setOldPwd(e.target.value)}
-                placeholder="Mật khẩu hiện tại"
-                style={{ width: '100%', padding: 10, marginBottom: 10, borderRadius: 6, border: '1px solid #cbd5e1' }}
-              />
-              <input
-                type="password"
-                value={newPwd}
-                onChange={(e) => setNewPwd(e.target.value)}
-                placeholder="Mật khẩu mới (tối thiểu 4 ký tự)"
-                style={{ width: '100%', padding: 10, marginBottom: 12, borderRadius: 6, border: '1px solid #cbd5e1' }}
-              />
-              {pwdMsg && <div style={{ fontSize: 13, marginBottom: 12, color: pwdMsg.includes('✔') ? '#15803d' : '#dc2626', fontWeight: 700 }}>{pwdMsg}</div>}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-                <button type="button" onClick={() => setShowPwdModal(false)} style={{ padding: '8px 16px', borderRadius: 6, border: '1px solid #cbd5e1', background: '#f8fafc', cursor: 'pointer' }}>Đóng</button>
-                <button type="submit" style={{ padding: '8px 18px', borderRadius: 6, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>Lưu mật khẩu</button>
+              <div style={{ textAlign: 'center', marginTop: 14 }}>
+                <button
+                  type="button"
+                  onClick={() => { setShowChangePass(true); setCpMsg(''); }}
+                  style={{ background: 'none', border: 'none', color: '#475569', textDecoration: 'underline', fontSize: 13, cursor: 'pointer' }}
+                >
+                  Đổi mật khẩu tài khoản
+                </button>
               </div>
             </form>
-          </div>
-        )}
+          ) : (
+            <form onSubmit={handleChangePassword} style={{ padding: 24 }}>
+              <h3 style={{ marginTop: 0, fontSize: 16 }}>Đổi mật khẩu cá nhân</h3>
+              <input
+                value={cpUser}
+                onChange={(e) => setCpUser(e.target.value)}
+                placeholder="Tên đăng nhập"
+                required
+                style={{ width: '100%', padding: 10, border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 10, boxSizing: 'border-box' }}
+              />
+              <input
+                type="password"
+                value={cpOldPass}
+                onChange={(e) => setCpOldPass(e.target.value)}
+                placeholder="Mật khẩu hiện tại"
+                required
+                style={{ width: '100%', padding: 10, border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 10, boxSizing: 'border-box' }}
+              />
+              <input
+                type="password"
+                value={cpNewPass}
+                onChange={(e) => setCpNewPass(e.target.value)}
+                placeholder="Mật khẩu mới"
+                required
+                style={{ width: '100%', padding: 10, border: '1px solid #cbd5e1', borderRadius: 8, marginBottom: 12, boxSizing: 'border-box' }}
+              />
+              {cpMsg && <div style={{ color: '#0369a1', fontSize: 13, marginBottom: 12 }}>{cpMsg}</div>}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="submit" style={{ flex: 1, background: '#16a34a', color: '#fff', border: 'none', padding: 10, borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>
+                  Lưu mật khẩu
+                </button>
+                <button type="button" onClick={() => setShowChangePass(false)} style={{ padding: '10px 14px', border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff', cursor: 'pointer' }}>
+                  Quay lại
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
     );
   }
 
-  // ================= MÀN HÌNH 2: CỔNG GIÁO VIÊN (QUẢN LÝ 50 TK & BÀI LÀM) =================
-  if (screen === 'teacher') {
+  // ================= CỔNG QUẢN TRỊ GIÁO VIÊN =================
+  if (isTeacher) {
     return (
-      <div style={{ minHeight: '100vh', background: '#f1f5f9', padding: 24, fontFamily: 'Arial, sans-serif', color: '#0f172a' }}>
-        <div style={{ maxWidth: 1140, margin: '0 auto' }}>
-          <div style={{ background: '#fff', padding: 22, borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+      <div style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'system-ui, sans-serif', padding: 24 }}>
+        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#0f172a', color: '#fff', padding: '16px 24px', borderRadius: 10, marginBottom: 20 }}>
             <div>
-              <h2 style={{ margin: 0 }}>CỔNG KIỂM SOÁT GIÁO VIÊN — {TEACHER_ADMIN.fullName}</h2>
-              <div style={{ fontSize: 13, color: '#475569', marginTop: 4 }}>
-                Quản lý 20 tài khoản chính thức + 30 tài khoản dự phòng &amp; theo dõi chi tiết từng câu trả lời của học viên
-              </div>
+              <h2 style={{ margin: 0, fontSize: 18 }}>CỔNG KIỂM SOÁT GIÁO VIÊN — {currentUser.fullName}</h2>
+              <div style={{ fontSize: 13, color: '#94a3b8' }}>Quản lý 50 tài khoản thi & Nhật ký nộp bài trực tuyến</div>
             </div>
-            <button onClick={() => setScreen('login')} style={{ background: '#1e293b', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>
+            <button onClick={() => setCurrentUser(null)} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 6, fontWeight: 600, cursor: 'pointer' }}>
               Đăng xuất
             </button>
           </div>
 
-          <div style={{ background: '#fff', padding: 22, borderRadius: 12, marginBottom: 22, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ marginTop: 0 }}>1. Nhật Ký Bài Nộp &amp; Kiểm Soát Từng Câu Trả Lời</h3>
-            {submissionsLog.length === 0 ? (
-              <p style={{ color: '#64748b', fontSize: 14 }}>Chưa có bài nộp nào trên trình duyệt này. (Dữ liệu từ mọi thiết bị học viên cũng được đồng bộ thẳng về Google Sheets của Thầy).</p>
+          <div style={{ background: '#fff', padding: 20, borderRadius: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.05)', marginBottom: 24 }}>
+            <h3 style={{ marginTop: 0 }}>1. Nhật ký nộp bài gần đây trên trình duyệt</h3>
+            {submissionLogs.length === 0 ? (
+              <p style={{ color: '#64748b', fontSize: 14 }}>Chưa có bài nộp nào trên trình duyệt này. Toàn bộ bài nộp của học viên sẽ đổ tự động về Google Sheets của Thầy.</p>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                  <thead>
-                    <tr style={{ background: '#e2e8f0', textAlign: 'left' }}>
-                      <th style={{ padding: 10 }}>Thời gian</th>
-                      <th style={{ padding: 10 }}>TK / SBD</th>
-                      <th style={{ padding: 10 }}>Listening</th>
-                      <th style={{ padding: 10 }}>Reading</th>
-                      <th style={{ padding: 10 }}>Writing</th>
-                      <th style={{ padding: 10 }}>Bảo mật</th>
-                      <th style={{ padding: 10 }}>Chi tiết 40 câu &amp; Bài viết</th>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+                <thead>
+                  <tr style={{ background: '#f1f5f9', textAlign: 'left' }}>
+                    <th style={{ padding: 8 }}>Thời gian</th>
+                    <th style={{ padding: 8 }}>Thí sinh</th>
+                    <th style={{ padding: 8 }}>Listening</th>
+                    <th style={{ padding: 8 }}>Reading</th>
+                    <th style={{ padding: 8 }}>Writing AI</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {submissionLogs.map((log, i) => (
+                    <tr key={i} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                      <td style={{ padding: 8 }}>{log.time}</td>
+                      <td style={{ padding: 8 }}>{log.student} ({log.sbd})</td>
+                      <td style={{ padding: 8 }}>{log.listeningScore10} ({log.lCorrect}/20)</td>
+                      <td style={{ padding: 8 }}>{log.readingScore10} ({log.rCorrect}/20)</td>
+                      <td style={{ padding: 8 }}>{log.aiRes?.totalScore30 || 0}/30</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {submissionsLog.map((log, i) => (
-                      <tr key={i} style={{ borderBottom: '1px solid #e2e8f0', verticalAlign: 'top' }}>
-                        <td style={{ padding: 10 }}>{log.timestamp}</td>
-                        <td style={{ padding: 10 }}><strong>{log.username}</strong> ({log.sbd})</td>
-                        <td style={{ padding: 10 }}>{log.listening}</td>
-                        <td style={{ padding: 10 }}>{log.reading}</td>
-                        <td style={{ padding: 10 }}>{log.writing}</td>
-                        <td style={{ padding: 10, color: log.violations.includes('TỰ THU') ? '#dc2626' : '#334155', fontWeight: 700 }}>{log.violations}</td>
-                        <td style={{ padding: 10, maxWidth: 420 }}>
-                          <div style={{ marginBottom: 4 }}><strong>MCQ (Q1-Q40):</strong> {log.mcqAudit}</div>
-                          <div style={{ marginBottom: 4 }}><strong>Writing P1:</strong> {log.w1Text}</div>
-                          <div><strong>Writing P2:</strong> {log.w2Text}</div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
 
-          <div style={{ background: '#fff', padding: 22, borderRadius: 12, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ marginTop: 0 }}>2. Danh Sách 50 Tài Khoản (20 Chính Thức + 30 Dự Phòng)</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 10, fontSize: 13 }}>
+          <div style={{ background: '#fff', padding: 20, borderRadius: 10, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+            <h3 style={{ marginTop: 0 }}>2. Danh sách 50 tài khoản học viên</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 10, fontSize: 13 }}>
               {accounts.map((acc) => (
-                <div key={acc.username} style={{ padding: 10, border: '1px solid #cbd5e1', borderRadius: 8, background: acc.group === 'Chính thức' ? '#f0fdf4' : '#f8fafc' }}>
-                  <div><strong>{acc.username}</strong> • {acc.sbd} ({acc.group})</div>
-                  <div>Mật khẩu: <code style={{ background: '#e2e8f0', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>{acc.password}</code></div>
+                <div key={acc.username} style={{ border: '1px solid #e2e8f0', padding: '8px 12px', borderRadius: 6, background: acc.group === 'Chính thức' ? '#f0f9ff' : '#fafafa' }}>
+                  <div style={{ fontWeight: 700, color: '#0369a1' }}>{acc.username} — {acc.password}</div>
+                  <div style={{ color: '#475569' }}>{acc.fullName} ({acc.sbd})</div>
                 </div>
               ))}
             </div>
@@ -634,108 +482,176 @@ export default function FullB1MockExam() {
     );
   }
 
-  // ================= MÀN HÌNH 3: PHIẾU KẾT QUẢ & ĐÁP ÁN CHI TIẾT =================
-  if (screen === 'result' && report) {
-    const finalW10 = aiResult ? Number(((Number(aiResult.totalScore30) / 30) * 10).toFixed(1)) : report.writingScore10;
-
+  // ================= MÀN HÌNH HƯỚNG DẪN TRƯỚC KHI VÀO THI =================
+  if (examStage === 'intro') {
     return (
-      <div style={{ minHeight: '100vh', background: '#f1f5f9', padding: '28px 16px', fontFamily: 'Arial, sans-serif', color: '#1e293b' }}>
-        <div style={{ maxWidth: 1040, margin: '0 auto' }}>
-          {autoSubmittedByViolation && (
-            <div style={{ background: '#fee2e2', border: '1px solid #f87171', color: '#991b1b', padding: 14, borderRadius: 10, marginBottom: 16, fontWeight: 700 }}>
-              🚨 HỆ THỐNG ĐÃ TỰ ĐỘNG THU BÀI DO VI PHẠM QUY CHẾ PHÒNG THI QUÁ 3 LẦN.
+      <div style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'system-ui, sans-serif', padding: 24 }}>
+        <div style={{ maxWidth: 820, margin: '0 auto', background: '#fff', borderRadius: 12, boxShadow: '0 6px 20px rgba(0,0,0,0.07)', overflow: 'hidden' }}>
+          <div style={{ background: '#ea580c', color: '#fff', padding: '14px 24px', display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+            <span>USER GUIDE FOR B1 LEVEL — THÍ SINH: {currentUser.fullName} ({currentUser.sbd})</span>
+            <span>{TEST1_DATA.testId}</span>
+          </div>
+          <div style={{ padding: 28, lineHeight: 1.7, color: '#1e293b' }}>
+            <h2 style={{ marginTop: 0, color: '#0f172a' }}>CẤU TRÚC & THỜI GIAN LÀM BÀI THI CHUẨN B1 NNKC</h2>
+            <ul style={{ paddingLeft: 20 }}>
+              <li><strong>Kỹ năng 1 — LISTENING (25 phút):</strong> Gồm Part 1, Part 2, Part 3 (20 câu). Hết 25 phút hoặc bấm nút <strong>CHUYỂN TIẾP</strong>, hệ thống khóa phần Nghe và chuyển sang phần Đọc.</li>
+              <li><strong>Kỹ năng 2 — READING (45 phút):</strong> Gồm Part 1, Part 2, Part 3 (20 câu). Hết 45 phút hoặc bấm nút <strong>CHUYỂN TIẾP</strong>, hệ thống khóa phần Đọc và chuyển sang phần Viết.</li>
+              <li><strong>Kỹ năng 3 — WRITING (30 phút):</strong> Gồm Part 1 (5 câu viết lại câu) và Part 2 (viết đoạn ngắn 35–45 từ). Sau khi kết thúc, chọn <strong>CHUYỂN TIẾP</strong> để sang kỹ năng Speaking.</li>
+              <li><strong>Kỹ năng 4 — SPEAKING:</strong>
+                <ul>
+                  <li>Màn hình chờ <strong>60 giây</strong> thông báo đeo tai nghe và đọc hướng dẫn.</li>
+                  <li><strong>Part 1 (Social Interaction):</strong> Có <strong>10 giây</strong> chuẩn bị, sau đó hệ thống tự động mở thu âm trực tiếp trong <strong>2 phút</strong>.</li>
+                  <li><strong>Part 2 (Topic Discussion):</strong> Có <strong>1 phút (60s)</strong> chuẩn bị (tắt chức năng ghi âm), sau đó tự động bật thu âm trong <strong>4 phút</strong>.</li>
+                </ul>
+              </li>
+            </ul>
+            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', padding: 14, borderRadius: 8, color: '#991b1b', fontSize: 14, marginTop: 16 }}>
+              <strong>Lưu ý quy chế:</strong> Bài thi diễn ra tuần tự 1 chiều (không thể quay lại kỹ năng trước). Không chuyển sang tab khác quá 3 lần trong suốt quá trình thi.
             </div>
-          )}
+            <div style={{ marginTop: 24, textAlign: 'center' }}>
+              <button
+                onClick={() => goToStage('listening')}
+                style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '14px 36px', borderRadius: 8, fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
+              >
+                BẮT ĐẦU LÀM BÀI THI (KỸ NĂNG LISTENING - 25 PHÚT)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-          <div style={{ background: '#fff', padding: 24, borderRadius: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
+  // ================= MÀN HÌNH CHỜ 60s TRƯỚC KHI VÀO SPEAKING =================
+  if (examStage === 'speaking_wait60') {
+    return (
+      <div style={{ minHeight: '100vh', background: '#ffffff', fontFamily: 'system-ui, sans-serif', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ background: '#ea580c', color: '#fff', padding: '12px 24px', display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+          <span>THÍ SINH: {currentUser.fullName} — SBD: {currentUser.sbd}</span>
+          <span>CHUẨN BỊ KỸ NĂNG SPEAKING</span>
+        </div>
+        <div style={{ flex: 1, maxWidth: 1050, width: '100%', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1.15fr', alignItems: 'center', padding: 32, gap: 32 }}>
+          <div style={{ textAlign: 'center', borderRight: '1px solid #e2e8f0', paddingRight: 32 }}>
+            <div style={{ width: 130, height: 130, margin: '0 auto 16px', background: '#e0f2fe', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 64 }}>
+              🎧
+            </div>
+            <div style={{ fontWeight: 800, fontSize: 18, color: '#1e293b', marginBottom: 14 }}>
+              BẠN ĐEO TAI NGHE ĐỂ LÀM BÀI THI NÓI
+            </div>
+            <div style={{ fontSize: 16, color: '#334155', lineHeight: 1.5, marginBottom: 24 }}>
+              BẠN CÓ 60s ĐỂ CHUẨN BỊ VÀ ĐỌC HƯỚNG DẪN BÊN PHẢI
+            </div>
+            <div style={{ fontSize: 76, fontWeight: 800, color: '#dc2626', lineHeight: 1 }}>
+              {timeLeft}s
+            </div>
+            <div style={{ marginTop: 28 }}>
+              <button
+                onClick={() => goToStage('speaking_prep10')}
+                style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', color: '#475569', padding: '8px 16px', borderRadius: 6, fontSize: 13, cursor: 'pointer' }}
+              >
+                Đã đeo tai nghe xong — Vào ngay Part 1 →
+              </button>
+            </div>
+          </div>
+
+          <div style={{ paddingLeft: 12 }}>
+            <h2 style={{ textAlign: 'center', fontSize: 32, fontWeight: 500, color: '#1e293b', marginTop: 0, marginBottom: 28, letterSpacing: 1 }}>
+              LƯU Ý
+            </h2>
+            <div style={{ fontSize: 16, color: '#1e293b', lineHeight: 1.8, display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</div>
+              <div>- PHẦN THI NÓI BAO GỒM 2 PHẦN (PART 1: 2 PHÚT, PART 2: 5 PHÚT).</div>
+              <div>- HỆ THỐNG SẼ TỰ ĐỘNG CHUYỂN GIAI ĐOẠN CHUẨN BỊ VÀ THU ÂM BÀI NÓI CỦA THÍ SINH TUẦN TỰ CHO ĐẾN HẾT.</div>
+              <div>- TRONG QUÁ TRÌNH LÀM BÀI NÓI, KHÔNG TẮT TRÌNH DUYỆT HOẶC CHUYỂN TAB KHÁC.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ================= MÀN HÌNH ĐẾM NGƯỢC 10s CHUẨN BỊ PART 1 =================
+  if (examStage === 'speaking_prep10') {
+    return (
+      <div style={{ minHeight: '100vh', background: '#ffffff', fontFamily: 'system-ui, sans-serif', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ background: '#ea580c', color: '#fff', padding: '12px 24px', display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+          <span>THÍ SINH: {currentUser.fullName} — SBD: {currentUser.sbd}</span>
+          <span>SPEAKING — PART 1 (CHUẨN BỊ)</span>
+        </div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24 }}>
+          <div style={{ fontSize: 36, fontWeight: 700, color: '#0f172a', marginBottom: 28, letterSpacing: 0.5 }}>
+            THÍ SINH CÓ 10s ĐỂ CHUẨN BỊ
+          </div>
+          <div style={{ fontSize: 80, fontWeight: 800, color: '#dc2626' }}>
+            {timeLeft}s
+          </div>
+          <div style={{ marginTop: 20, color: '#64748b', fontSize: 15 }}>
+            Hệ thống sẽ tự động bật thu âm Part 1 ngay khi kết thúc 10 giây...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ================= MÀN HÌNH KẾT QUẢ SAU KHI NỘP BÀI =================
+  if (examStage === 'submitted') {
+    return (
+      <div style={{ minHeight: '100vh', background: '#f1f5f9', fontFamily: 'system-ui, sans-serif', padding: 24 }}>
+        <div style={{ maxWidth: 820, margin: '0 auto', background: '#fff', borderRadius: 12, padding: 28, boxShadow: '0 6px 20px rgba(0,0,0,0.08)' }}>
+          <h2 style={{ marginTop: 0, color: '#16a34a' }}>ĐÃ HOÀN THÀNH & NỘP BÀI THI B1 NNKC</h2>
+          {isSubmitting || !gradingResult ? (
+            <p style={{ fontSize: 16 }}>Hệ thống đang chấm điểm tự động và đồng bộ dữ liệu về bảng điểm của Thầy Tuấn, vui lòng đợi trong giây lát...</p>
+          ) : (
             <div>
-              <h1 style={{ margin: '0 0 6px 0', fontSize: 24 }}>PHIẾU KẾT QUẢ BÀI THI GIẢ LẬP B1 NNKC — TEST 1</h1>
-              <div style={{ fontSize: 14, color: '#475569' }}>
-                Thí sinh: <strong>{currentUser.fullName}</strong> • Tài khoản: <strong>{currentUser.username}</strong> • SBD: <strong>{currentUser.sbd}</strong> • Cảnh báo bảo mật: <strong>{violationCount} lần</strong>
-              </div>
-            </div>
-            <button onClick={() => setScreen('login')} style={{ background: '#1e293b', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>
-              Thoát phòng thi
-            </button>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 20 }}>
-            <div style={{ background: '#fff', padding: 20, borderRadius: 12, borderTop: '4px solid #38b2ac' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>LISTENING (20 CÂU)</div>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#0d9488', margin: '6px 0' }}>{report.listeningScore10} / 10</div>
-              <div style={{ fontSize: 13 }}>Đúng {report.lCorrect}/20 câu</div>
-            </div>
-            <div style={{ background: '#fff', padding: 20, borderRadius: 12, borderTop: '4px solid #3b82f6' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>READING (20 CÂU)</div>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#2563eb', margin: '6px 0' }}>{report.readingScore10} / 10</div>
-              <div style={{ fontSize: 13 }}>Đúng {report.rCorrect}/20 câu</div>
-            </div>
-            <div style={{ background: '#fff', padding: 20, borderRadius: 12, borderTop: '4px solid #f59e0b' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>WRITING (PART 1 &amp; 2)</div>
-              <div style={{ fontSize: 32, fontWeight: 800, color: '#d97706', margin: '6px 0' }}>{finalW10} / 10</div>
-              <div style={{ fontSize: 13 }}>{isGrading ? '⏳ AI đang chấm bài viết...' : `Part 2: ${report.words} từ`}</div>
-            </div>
-            <div style={{ background: '#fff', padding: 20, borderRadius: 12, borderTop: '4px solid #8b5cf6' }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>SPEAKING (PART 1 &amp; 2)</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: '#7c3aed', margin: '10px 0' }}>Đã lưu dàn ý</div>
-              <div style={{ fontSize: 13 }}>Xem bài mẫu chuẩn B1 bên dưới</div>
-            </div>
-          </div>
-
-          {aiResult && (
-            <div style={{ background: '#fff', padding: 22, borderRadius: 12, marginBottom: 20 }}>
-              <h3 style={{ marginTop: 0 }}>Nhận xét chi tiết từ Gemini AI (Kỹ năng Writing)</h3>
-              <p style={{ fontSize: 14, lineHeight: 1.7 }}>
-                <strong>Điểm thô Writing:</strong> {aiResult.totalScore30}/30đ (Part 1: {aiResult.part1Score}/10đ — Part 2: {aiResult.part2Score}/20đ)<br />
-                <strong>Bài mẫu nâng cấp gợi ý:</strong> <em>"{aiResult.improvedSample}"</em>
-              </p>
-            </div>
-          )}
-
-          <div style={{ textAlign: 'center', marginBottom: 20 }}>
-            <button
-              onClick={() => setShowAnswerKey(!showAnswerKey)}
-              style={{ background: '#2563eb', color: '#fff', border: 'none', padding: '12px 26px', borderRadius: 10, fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
-            >
-              {showAnswerKey ? 'ẨN ĐÁP ÁN, SCRIPT & GIẢI THÍCH CHI TIẾT' : 'XEM ĐÁP ÁN, AUDIO SCRIPT & GIẢI THÍCH CHI TIẾT (40 CÂU + WRITING + SPEAKING)'}
-            </button>
-          </div>
-
-          {showAnswerKey && (
-            <div style={{ background: '#fff', padding: 24, borderRadius: 12 }}>
-              <h3 style={{ color: '#0d9488', marginTop: 0 }}>I. LISTENING ANSWER KEY &amp; EXPLANATIONS (Q1 – Q20)</h3>
-              {report.listeningDetails.map((item) => (
-                <div key={item.id} style={{ padding: 10, borderRadius: 8, background: item.isRight ? '#f0fdf4' : '#fef2f2', marginBottom: 8, fontSize: 14 }}>
-                  <strong>Câu {item.id}:</strong> Bạn chọn <strong>{item.userChoice || 'Bỏ trống'}</strong> | Đáp án đúng: <strong style={{ color: '#15803d' }}>{item.correct}</strong> — {item.explanation}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, marginBottom: 20 }}>
+                <div style={{ background: '#f0f9ff', padding: 16, borderRadius: 8, border: '1px solid #bae6fd' }}>
+                  <div style={{ fontSize: 13, color: '#0369a1' }}>LISTENING (20 câu)</div>
+                  <div style={{ fontSize: 24, fontWeight: 800, color: '#0c4a6e' }}>{gradingResult.listeningScore10} / 10</div>
+                  <div style={{ fontSize: 13 }}>Đúng {gradingResult.lCorrect}/20 câu</div>
                 </div>
-              ))}
-
-              <h3 style={{ color: '#2563eb', marginTop: 22 }}>II. READING ANSWER KEY &amp; EXPLANATIONS (Q21 – Q40)</h3>
-              {report.readingDetails.map((item, idx) => (
-                <div key={item.id} style={{ padding: 10, borderRadius: 8, background: item.isRight ? '#f0fdf4' : '#fef2f2', marginBottom: 8, fontSize: 14 }}>
-                  <strong>Câu {idx + 1} (Mã {item.id}):</strong> Bạn chọn <strong>{item.userChoice || 'Bỏ trống'}</strong> | Đáp án đúng: <strong style={{ color: '#15803d' }}>{item.correct}</strong> — {item.explanation}
+                <div style={{ background: '#f0fdf4', padding: 16, borderRadius: 8, border: '1px solid #bbf7d0' }}>
+                  <div style={{ fontSize: 13, color: '#15803d' }}>READING (20 câu)</div>
+                  <div style={{ fontSize: 24, fontWeight: 800, color: '#14532d' }}>{gradingResult.readingScore10} / 10</div>
+                  <div style={{ fontSize: 13 }}>Đúng {gradingResult.rCorrect}/20 câu</div>
                 </div>
-              ))}
-
-              <h3 style={{ color: '#d97706', marginTop: 22 }}>III. WRITING SAMPLE ANSWERS</h3>
-              {report.w1Details.map((w) => (
-                <div key={w.id} style={{ padding: 10, background: '#f8fafc', borderRadius: 8, marginBottom: 8, fontSize: 14 }}>
-                  <strong>Câu {w.id}:</strong> Bài làm: <em>"{w.userAnswer || 'Bỏ trống'}"</em> → Đáp án chuẩn: <strong style={{ color: '#1d4ed8' }}>{w.sampleAnswer}</strong> ({w.grammarNote})
+                <div style={{ background: '#fff7ed', padding: 16, borderRadius: 8, border: '1px solid #fed7aa' }}>
+                  <div style={{ fontSize: 13, color: '#c2410c' }}>WRITING (AI Chấm)</div>
+                  <div style={{ fontSize: 24, fontWeight: 800, color: '#7c2d12' }}>{gradingResult.aiRes?.totalScore30 ?? 0} / 30</div>
+                  <div style={{ fontSize: 13 }}>Part 1: {gradingResult.aiRes?.part1Score ?? 0}/10 | Part 2: {gradingResult.aiRes?.part2Score ?? 0}/20</div>
                 </div>
-              ))}
-              <div style={{ padding: 12, background: '#fffbeb', borderRadius: 8, fontSize: 14, whiteSpace: 'pre-line' }}>
-                <strong>Bài mẫu Writing Part 2 (35–45 từ):</strong><br />{TEST1_DATA.writing.part2.sampleAnswer}
               </div>
 
-              <h3 style={{ color: '#7c3aed', marginTop: 22 }}>IV. SPEAKING SAMPLE ANSWERS (PART 1 &amp; PART 2)</h3>
-              {TEST1_DATA.speaking.part1.map((sp, i) => (
-                <div key={i} style={{ padding: 10, background: '#f5f3ff', borderRadius: 8, marginBottom: 8, fontSize: 14 }}>
-                  <strong>{sp.q}</strong><br /><em>{sp.sample}</em>
+              {gradingResult.aiRes?.improvedSample && (
+                <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 16 }}>
+                  <strong>Bài mẫu tham khảo Writing Part 2:</strong>
+                  <p style={{ margin: '8px 0 0', lineHeight: 1.6 }}>{gradingResult.aiRes.improvedSample}</p>
                 </div>
-              ))}
-              <div style={{ padding: 12, background: '#f5f3ff', borderRadius: 8, fontSize: 14, whiteSpace: 'pre-line' }}>
-                <strong>Part 2 Sample Answer:</strong><br />{TEST1_DATA.speaking.part2.sample}
-              </div>
+              )}
+
+              {(spP1AudioUrl || spP2AudioUrl) && (
+                <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 16 }}>
+                  <strong>Nghe lại file ghi âm Speaking của bạn:</strong>
+                  {spP1AudioUrl && (
+                    <div style={{ marginTop: 8 }}>
+                      <span style={{ fontSize: 13, fontWeight: 600 }}>Part 1: </span>
+                      <audio controls src={spP1AudioUrl} style={{ verticalAlign: 'middle', height: 32 }} />
+                    </div>
+                  )}
+                  {spP2AudioUrl && (
+                    <div style={{ marginTop: 8 }}>
+                      <span style={{ fontSize: 13, fontWeight: 600 }}>Part 2: </span>
+                      <audio controls src={spP2AudioUrl} style={{ verticalAlign: 'middle', height: 32 }} />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button
+                onClick={() => setCurrentUser(null)}
+                style={{ background: '#0f172a', color: '#fff', border: 'none', padding: '10px 24px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+              >
+                Thoát về màn hình đăng nhập
+              </button>
             </div>
           )}
         </div>
@@ -743,469 +659,469 @@ export default function FullB1MockExam() {
     );
   }
 
-  // ================= MÀN HÌNH 4: GIAO DIỆN PHÒNG THI 4 KỸ NĂNG =================
-  const answeredCount = Object.keys(mcqAnswers).length + w1Ans.filter((x) => x.trim()).length + (w2Text.trim() ? 1 : 0);
-
-  const navOrder = ['L1', 'L2', 'L3', 'R1', 'R2', 'R3', 'W1', 'W2', 'S1', 'S2'];
-  const goNextPart = () => {
-    const idx = navOrder.indexOf(activeTab);
-    if (idx < navOrder.length - 1) setActiveTab(navOrder[idx + 1]);
-    else setConfirmModal(true);
+  // ================= GIAO DIỆN LÀM BÀI CHÍNH TỪNG KỸ NĂNG =================
+  const skillBadgeMap = {
+    listening: 'KỸ NĂNG 1/4: LISTENING (25 PHÚT)',
+    reading: 'KỸ NĂNG 2/4: READING (45 PHÚT)',
+    writing: 'KỸ NĂNG 3/4: WRITING (30 PHÚT)',
+    speaking_p1: 'KỸ NĂNG 4/4: SPEAKING — PART 1 (2 PHÚT)',
+    speaking_p2_prep60: 'KỸ NĂNG 4/4: SPEAKING — PART 2 (CHUẨN BỊ 1 PHÚT)',
+    speaking_p2_rec: 'KỸ NĂNG 4/4: SPEAKING — PART 2 (NÓI 4 PHÚT)',
   };
 
+  const renderMcqQuestion = (q) => (
+    <div key={q.id} style={{ padding: '14px 16px', border: '1px solid #e2e8f0', borderRadius: 8, marginBottom: 14, background: '#fff' }}>
+      <div style={{ fontWeight: 700, marginBottom: 8 }}>
+        Câu {q.id}. {q.question}
+      </div>
+      {q.img && (
+        <div style={{ marginBottom: 10 }}>
+          <img src={q.img} alt={`Câu ${q.id}`} style={{ maxWidth: '100%', maxHeight: 240, borderRadius: 6, border: '1px solid #cbd5e1' }} />
+        </div>
+      )}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 6 }}>
+        {Object.entries(q.options).map(([key, val]) => {
+          const selected = mcqAnswers[q.id] === key;
+          return (
+            <label
+              key={key}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '8px 12px',
+                borderRadius: 6,
+                border: selected ? '1.5px solid #0284c7' : '1px solid #e2e8f0',
+                background: selected ? '#e0f2fe' : '#f8fafc',
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="radio"
+                name={`q_${q.id}`}
+                checked={selected}
+                onChange={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
+              />
+              <span>
+                <strong>{key}.</strong> {val}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const currentListeningAudio =
+    subPart === 1
+      ? TEST1_DATA.listening.part1.audioUrl
+      : subPart === 2
+      ? TEST1_DATA.listening.part2.audioUrl
+      : TEST1_DATA.listening.part3.audioUrl;
+
   return (
-    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', fontFamily: 'Arial, sans-serif', background: '#f8fafc', userSelect: 'none', position: 'relative' }}>
-      {/* Watermark định danh toàn màn hình */}
-      <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 15, overflow: 'hidden', display: 'flex', flexWrap: 'wrap', alignContent: 'space-around', justifyContent: 'space-around', opacity: 0.14 }}>
-        {Array.from({ length: 20 }).map((_, i) => (
-          <div key={i} style={{ transform: 'rotate(-26deg)', fontSize: 15, fontWeight: 900, color: '#dc2626', padding: '18px 22px', whiteSpace: 'nowrap' }}>
-            {currentUser.username.toUpperCase()} • {currentUser.sbd} • FOBI B1
+    <div style={{ minHeight: '100vh', background: '#f1f5f9', fontFamily: 'system-ui, sans-serif', display: 'flex', flexDirection: 'column', paddingBottom: 68 }}>
+      {/* Thanh Header cố định */}
+      <div style={{ background: '#0f172a', color: '#fff', padding: '10px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 50 }}>
+        <div>
+          <div style={{ fontSize: 12, color: '#38bdf8', fontWeight: 700 }}>{skillBadgeMap[examStage]}</div>
+          <div style={{ fontSize: 14, fontWeight: 600 }}>
+            Thí sinh: {currentUser.fullName} | SBD: {currentUser.sbd}
           </div>
-        ))}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ background: timeLeft <= 60 ? '#dc2626' : '#1e293b', padding: '6px 16px', borderRadius: 8, border: '1px solid #334155', textAlign: 'center' }}>
+            <div style={{ fontSize: 10, color: '#94a3b8' }}>THỜI GIAN CÒN LẠI</div>
+            <div style={{ fontSize: 22, fontWeight: 800, fontFamily: 'monospace' }}>{formatMMSS(timeLeft)}</div>
+          </div>
+
+          {examStage === 'listening' && (
+            <button
+              onClick={() => {
+                if (window.confirm('Xác nhận hoàn thành Listening và chuyển sang Reading? Bạn sẽ không thể quay lại phần Listening.')) {
+                  goToStage('reading');
+                }
+              }}
+              style={{ background: '#ea580c', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+            >
+              CHUYỂN TIẾP (SANG READING) →
+            </button>
+          )}
+
+          {examStage === 'reading' && (
+            <button
+              onClick={() => {
+                if (window.confirm('Xác nhận hoàn thành Reading và chuyển sang Writing? Bạn sẽ không thể quay lại phần Reading.')) {
+                  goToStage('writing');
+                }
+              }}
+              style={{ background: '#ea580c', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+            >
+              CHUYỂN TIẾP (SANG WRITING) →
+            </button>
+          )}
+
+          {examStage === 'writing' && (
+            <button
+              onClick={() => {
+                if (window.confirm('Xác nhận lưu bài Writing và chuyển sang kỹ năng Speaking?')) {
+                  goToStage('speaking_wait60');
+                }
+              }}
+              style={{ background: '#ea580c', color: '#fff', border: 'none', padding: '10px 18px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}
+            >
+              CHUYỂN TIẾP (SANG SPEAKING) →
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Màn chắn đen cảnh báo vi phạm */}
-      {isBlurred && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.98)', zIndex: 200, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#fff', textAlign: 'center', padding: 24 }}>
-          <div style={{ fontSize: 50, marginBottom: 10 }}>🚨</div>
-          <h2 style={{ color: '#fc8181', margin: '0 0 10px 0' }}>CẢNH BÁO VI PHẠM QUY CHẾ ({violationCount}/3 LẦN)</h2>
-          <p style={{ maxWidth: 460, lineHeight: 1.6, fontSize: 15 }}>
-            Hệ thống phát hiện thao tác rời màn hình thi hoặc chụp ảnh. Nếu vi phạm thêm <strong>{3 - violationCount} lần</strong> nữa, bài thi sẽ <strong>TỰ ĐỘNG NỘP</strong> ngay lập tức!
-          </p>
-          <button onClick={() => setIsBlurred(false)} style={{ marginTop: 16, padding: '10px 26px', borderRadius: 20, border: 'none', background: '#e53e3e', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
-            TIẾP TỤC LÀM BÀI
-          </button>
+      {cheatWarning && (
+        <div style={{ background: '#dc2626', color: '#fff', padding: '10px 20px', textAlign: 'center', fontWeight: 700, fontSize: 14 }}>
+          {cheatWarning}
         </div>
       )}
 
-      {/* Header trên cùng */}
-      <div style={{ height: 48, background: '#e2e8f0', borderBottom: '1px solid #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px', flexShrink: 0, zIndex: 20 }}>
-        <div style={{ fontWeight: 700, color: '#1e293b', fontSize: 14 }}>
-          {currentUser.fullName} ({currentUser.username} • {currentUser.sbd})
-        </div>
-
-        <div style={{ background: '#3b82f6', color: '#fff', padding: '5px 30px', borderRadius: '0 0 16px 16px', fontWeight: 800, fontSize: 19, letterSpacing: 1 }}>
-          {formatTime(timeLeft)}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>ĐÃ LÀM: {answeredCount}/46 MỤC</span>
-          <button onClick={() => setConfirmModal(true)} style={{ background: '#e53e3e', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 16, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>
-            NỘP BÀI
-          </button>
-        </div>
-      </div>
-
-      {/* Khu vực nội dung chính (Tự động chia đôi màn hình khi ở L3, R2, R3) */}
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', background: '#fff', zIndex: 5 }}>
-        {toastMsg && (
-          <div style={{ position: 'fixed', top: 60, left: '50%', transform: 'translateX(-50%)', background: toastMsg.includes('CẢNH BÁO') ? '#e53e3e' : '#16a34a', color: '#fff', padding: '8px 24px', borderRadius: 6, fontWeight: 700, zIndex: 50 }}>
-            {toastMsg}
+      {/* ================= NỘI DUNG KỸ NĂNG 1: LISTENING ================= */}
+      {examStage === 'listening' && (
+        <div style={{ maxWidth: 1180, width: '100%', margin: '18px auto', padding: '0 16px', flex: 1 }}>
+          {/* Trình phát âm thanh có tua 5s */}
+          <div style={{ background: '#fff', padding: '12px 18px', borderRadius: 10, border: '1px solid #cbd5e1', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 700, color: '#0369a1', fontSize: 14 }}>Audio Part {subPart}:</span>
+            <audio
+              ref={audioRef}
+              src={currentListeningAudio}
+              onTimeUpdate={(e) => setAudioTime(e.target.currentTime)}
+              onLoadedMetadata={(e) => setAudioDuration(e.target.duration)}
+              onEnded={() => setIsPlaying(false)}
+            />
+            <button
+              onClick={() => {
+                if (!audioRef.current) return;
+                if (isPlaying) {
+                  audioRef.current.pause();
+                  setIsPlaying(false);
+                } else {
+                  audioRef.current.play();
+                  setIsPlaying(true);
+                }
+              }}
+              style={{ background: '#0284c7', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}
+            >
+              {isPlaying ? '⏸ Tạm dừng' : '▶ Phát Audio'}
+            </button>
+            <button
+              onClick={() => {
+                if (audioRef.current) audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 5);
+              }}
+              style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 6, cursor: 'pointer' }}
+            >
+              ↺ Lùi 5s
+            </button>
+            <button
+              onClick={() => {
+                if (audioRef.current) audioRef.current.currentTime = Math.min(audioDuration, audioRef.current.currentTime + 5);
+              }}
+              style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 6, cursor: 'pointer' }}
+            >
+              Tiến 5s ↻
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={audioDuration || 100}
+              value={audioTime}
+              onChange={(e) => {
+                const val = Number(e.target.value);
+                if (audioRef.current) audioRef.current.currentTime = val;
+                setAudioTime(val);
+              }}
+              style={{ flex: 1, minWidth: 160 }}
+            />
+            <span style={{ fontSize: 13, fontFamily: 'monospace' }}>
+              {formatMMSS(Math.floor(audioTime))} / {formatMMSS(Math.floor(audioDuration))}
+            </span>
           </div>
-        )}
 
-        {/* --- LISTENING PART 1 (7 ẢNH NGANG + 3 NÚT CHỌN A/B/C BÊN DƯỚI) --- */}
-        {activeTab === 'L1' && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '22px 28px' }}>
-            <div style={{ maxWidth: 880, margin: '0 auto' }}>
-              <CustomAudioPlayer src={TEST1_DATA.listening.part1.audioUrl} />
-              <h2 style={{ margin: '0 0 6px 0', fontSize: 22, fontWeight: 800, color: '#0f172a' }}>LISTENING PART 1</h2>
-              <div style={{ color: '#38b2ac', fontWeight: 700, fontSize: 17, marginBottom: 6 }}>Questions 1–7</div>
-              <p style={{ fontStyle: 'italic', color: '#475569', marginTop: 0, marginBottom: 22 }}>For each question, choose the correct answer.</p>
-
-              {TEST1_DATA.listening.part1.questions.map((q) => (
-                <div key={q.id} style={{ marginBottom: 32, paddingBottom: 22, borderBottom: '1px solid #e2e8f0' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                    <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#38b2ac', color: '#fff', fontWeight: 800, fontSize: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-                      {q.id}
-                    </span>
-                    <span style={{ fontSize: 16, fontWeight: 700, color: '#1e293b' }}>{q.question}</span>
-                  </div>
-
-                  {/* Hiển thị 1 bức ảnh ngang chứa sẵn 3 tranh A - B - C */}
-                  <div style={{ width: '100%', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 8, textAlign: 'center' }}>
-                    <img src={q.img} alt={`Question ${q.id}`} style={{ width: '100%', maxHeight: 240, objectFit: 'contain' }} />
-                  </div>
-
-                  {/* 3 nút chọn tròn A - B - C xếp ngang khớp ngay dưới 3 tranh */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 12 }}>
-                    {['A', 'B', 'C'].map((key) => {
-                      const selected = mcqAnswers[q.id] === key;
-                      return (
-                        <div
-                          key={key}
-                          onClick={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
-                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', padding: '6px 0' }}
-                        >
-                          <span
-                            style={{
-                              width: 18,
-                              height: 18,
-                              borderRadius: '50%',
-                              border: selected ? '5px solid #38b2ac' : '2px solid #94a3b8',
-                              background: '#fff',
-                              display: 'inline-block'
-                            }}
-                          />
-                          <span
-                            style={{
-                              width: 28,
-                              height: 28,
-                              borderRadius: '50%',
-                              background: selected ? '#38b2ac' : '#e2e8f0',
-                              color: selected ? '#fff' : '#334155',
-                              fontWeight: 800,
-                              fontSize: 13,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center'
-                            }}
-                          >
-                            {key}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* --- LISTENING PART 2 --- */}
-        {activeTab === 'L2' && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '22px 28px' }}>
-            <div style={{ maxWidth: 860, margin: '0 auto' }}>
-              <CustomAudioPlayer src={TEST1_DATA.listening.part2.audioUrl} />
-              <h2 style={{ margin: '0 0 6px 0', fontSize: 22, fontWeight: 800 }}>LISTENING PART 2</h2>
-              <div style={{ color: '#38b2ac', fontWeight: 700, fontSize: 17, marginBottom: 6 }}>Questions 8–13</div>
-              <p style={{ fontStyle: 'italic', color: '#475569', marginTop: 0, marginBottom: 20 }}>{TEST1_DATA.listening.part2.instruction}</p>
-
-              {TEST1_DATA.listening.part2.questions.map((q) => (
-                <div key={q.id} style={{ marginBottom: 20, padding: 16, borderRadius: 10, border: '1px solid #e2e8f0', background: '#f8fafc' }}>
-                  <div style={{ fontWeight: 700, marginBottom: 10, fontSize: 15 }}>{q.id}. {q.question}</div>
-                  {q.options.map((opt) => {
-                    const key = opt.charAt(0);
-                    const checked = mcqAnswers[q.id] === key;
-                    return (
-                      <label key={key} style={{ display: 'block', padding: '7px 10px', marginBottom: 6, borderRadius: 6, background: checked ? '#ccfbf1' : '#fff', border: checked ? '1px solid #14b8a6' : '1px solid #cbd5e1', cursor: 'pointer', fontSize: 14 }}>
-                        <input
-                          type="radio"
-                          name={`q_${q.id}`}
-                          checked={checked}
-                          onChange={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
-                          style={{ marginRight: 8 }}
-                        />
-                        {opt}
-                      </label>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* --- LISTENING PART 3 (CHIA ĐÔI MÀN HÌNH CÓ THANH TRƯỢT) --- */}
-        {activeTab === 'L3' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '16px 24px' }}>
-            <CustomAudioPlayer src={TEST1_DATA.listening.part3.audioUrl} />
-            <div style={{ flex: 1, display: 'flex', gap: 18, overflow: 'hidden', flexWrap: 'wrap' }}>
-              <div style={{ flex: '1 1 360px', height: '100%', overflowY: 'auto', padding: 20, background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10 }}>
-                <h3 style={{ marginTop: 0, color: '#0f172a' }}>LISTENING PART 3 — Questions 14–20</h3>
-                <p style={{ fontStyle: 'italic', fontSize: 14, color: '#475569' }}>{TEST1_DATA.listening.part3.instruction}</p>
-                <div style={{ whiteSpace: 'pre-line', lineHeight: 2, fontSize: 15, background: '#fff', padding: 18, borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                  {TEST1_DATA.listening.part3.summaryPassage}
-                </div>
+          {subPart === 1 && <div>{TEST1_DATA.listening.part1.questions.map(renderMcqQuestion)}</div>}
+          {subPart === 2 && <div>{TEST1_DATA.listening.part2.questions.map(renderMcqQuestion)}</div>}
+          {subPart === 3 && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, height: 'calc(100vh - 230px)' }}>
+              <div style={{ background: '#fff', padding: 18, borderRadius: 10, border: '1px solid #cbd5e1', overflowY: 'auto', lineHeight: 1.7 }}>
+                <h3 style={{ marginTop: 0 }}>Listening Part 3 — Note / Summary</h3>
+                <div style={{ whiteSpace: 'pre-line' }}>{TEST1_DATA.listening.part3.passage}</div>
               </div>
-
-              <div style={{ flex: '1 1 360px', height: '100%', overflowY: 'auto', padding: 16, border: '1px solid #cbd5e1', borderRadius: 10 }}>
-                {TEST1_DATA.listening.part3.questions.map((q) => (
-                  <div key={q.id} style={{ marginBottom: 16, padding: 14, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14 }}>{q.question}</div>
-                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                      {q.options.map((opt) => {
-                        const key = opt.charAt(0);
-                        const checked = mcqAnswers[q.id] === key;
-                        return (
-                          <label key={key} style={{ flex: '1 1 110px', padding: '7px 10px', borderRadius: 6, background: checked ? '#ccfbf1' : '#fff', border: checked ? '1px solid #14b8a6' : '1px solid #cbd5e1', cursor: 'pointer', fontSize: 14 }}>
-                            <input
-                              type="radio"
-                              name={`q_${q.id}`}
-                              checked={checked}
-                              onChange={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
-                              style={{ marginRight: 6 }}
-                            />
-                            {opt}
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
+              <div style={{ overflowY: 'auto', paddingRight: 4 }}>
+                {TEST1_DATA.listening.part3.questions.map(renderMcqQuestion)}
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
+      )}
 
-        {/* --- READING PART 1 (BIỂN BÁO & TIN NHẮN) --- */}
-        {activeTab === 'R1' && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '22px 28px' }}>
-            <div style={{ maxWidth: 880, margin: '0 auto' }}>
-              <h2 style={{ marginTop: 0 }}>READING PART 1 — Signs &amp; Short Messages (Questions 1–5)</h2>
-              {TEST1_DATA.reading.part1.map((item, idx) => (
-                <div key={item.id} style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'center', marginBottom: 24, paddingBottom: 20, borderBottom: '1px solid #e2e8f0' }}>
-                  <div style={{ flex: '1 1 280px', background: item.badgeBg, color: item.badgeColor, border: '2px solid #334155', padding: 18, borderRadius: 6, textAlign: 'center', fontWeight: 700, whiteSpace: 'pre-line', lineHeight: 1.5, fontSize: 14 }}>
-                    <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 6 }}>Question {idx + 1}</div>
-                    {item.signText}
-                  </div>
-                  <div style={{ flex: '1 1 360px' }}>
-                    {item.options.map((opt) => {
-                      const key = opt.charAt(0);
-                      const checked = mcqAnswers[item.id] === key;
-                      return (
-                        <label key={key} style={{ display: 'block', padding: '9px 12px', marginBottom: 8, borderRadius: 6, background: checked ? '#dbeafe' : '#f8fafc', border: checked ? '1px solid #2563eb' : '1px solid #cbd5e1', cursor: 'pointer', fontSize: 14 }}>
-                          <input
-                            type="radio"
-                            name={`q_${item.id}`}
-                            checked={checked}
-                            onChange={() => setMcqAnswers({ ...mcqAnswers, [item.id]: key })}
-                            style={{ marginRight: 8 }}
-                          />
-                          {opt}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+      {/* ================= NỘI DUNG KỸ NĂNG 2: READING ================= */}
+      {examStage === 'reading' && (
+        <div style={{ maxWidth: 1180, width: '100%', margin: '18px auto', padding: '0 16px', flex: 1 }}>
+          {subPart === 1 && <div>{TEST1_DATA.reading.part1.questions.map(renderMcqQuestion)}</div>}
+          {subPart === 2 && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, height: 'calc(100vh - 170px)' }}>
+              <div style={{ background: '#fff', padding: 18, borderRadius: 10, border: '1px solid #cbd5e1', overflowY: 'auto', lineHeight: 1.75 }}>
+                <h3 style={{ marginTop: 0 }}>{TEST1_DATA.reading.part2.title}</h3>
+                <div style={{ whiteSpace: 'pre-line' }}>{TEST1_DATA.reading.part2.passage}</div>
+              </div>
+              <div style={{ overflowY: 'auto', paddingRight: 4 }}>
+                {TEST1_DATA.reading.part2.questions.map(renderMcqQuestion)}
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* --- READING PART 2 (CHIA ĐÔI MÀN HÌNH CÓ THANH TRƯỢT) --- */}
-        {activeTab === 'R2' && (
-          <div style={{ flex: 1, display: 'flex', gap: 18, overflow: 'hidden', padding: '18px 24px', flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 400px', height: '100%', overflowY: 'auto', padding: 22, background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10, lineHeight: 1.8, fontSize: 15 }}>
-              <h3 style={{ marginTop: 0, color: '#1e3a8a' }}>READING PART 2 — {TEST1_DATA.reading.part2.title}</h3>
-              <div style={{ whiteSpace: 'pre-line' }}>{TEST1_DATA.reading.part2.passage}</div>
+          )}
+          {subPart === 3 && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, height: 'calc(100vh - 170px)' }}>
+              <div style={{ background: '#fff', padding: 18, borderRadius: 10, border: '1px solid #cbd5e1', overflowY: 'auto', lineHeight: 1.75 }}>
+                <h3 style={{ marginTop: 0 }}>{TEST1_DATA.reading.part3.title}</h3>
+                <div style={{ whiteSpace: 'pre-line' }}>{TEST1_DATA.reading.part3.passage}</div>
+              </div>
+              <div style={{ overflowY: 'auto', paddingRight: 4 }}>
+                {TEST1_DATA.reading.part3.questions.map(renderMcqQuestion)}
+              </div>
             </div>
+          )}
+        </div>
+      )}
 
-            <div style={{ flex: '1 1 380px', height: '100%', overflowY: 'auto', padding: 18, border: '1px solid #cbd5e1', borderRadius: 10 }}>
-              {TEST1_DATA.reading.part2.questions.map((q) => (
-                <div key={q.id} style={{ marginBottom: 18, padding: 14, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14 }}>{q.question}</div>
-                  {q.options.map((opt) => {
-                    const key = opt.charAt(0);
-                    const checked = mcqAnswers[q.id] === key;
-                    return (
-                      <label key={key} style={{ display: 'block', padding: '7px 10px', marginBottom: 6, borderRadius: 6, background: checked ? '#dbeafe' : '#fff', border: checked ? '1px solid #2563eb' : '1px solid #cbd5e1', cursor: 'pointer', fontSize: 14 }}>
-                        <input
-                          type="radio"
-                          name={`q_${q.id}`}
-                          checked={checked}
-                          onChange={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
-                          style={{ marginRight: 8 }}
-                        />
-                        {opt}
-                      </label>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* --- READING PART 3 (CHIA ĐÔI MÀN HÌNH CÓ THANH TRƯỢT) --- */}
-        {activeTab === 'R3' && (
-          <div style={{ flex: 1, display: 'flex', gap: 18, overflow: 'hidden', padding: '18px 24px', flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 400px', height: '100%', overflowY: 'auto', padding: 22, background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10, lineHeight: 1.85, fontSize: 15 }}>
-              <h3 style={{ marginTop: 0, color: '#1e3a8a' }}>READING PART 3 — {TEST1_DATA.reading.part3.title}</h3>
-              <div style={{ whiteSpace: 'pre-line' }}>{TEST1_DATA.reading.part3.passage}</div>
-            </div>
-
-            <div style={{ flex: '1 1 380px', height: '100%', overflowY: 'auto', padding: 18, border: '1px solid #cbd5e1', borderRadius: 10 }}>
-              {TEST1_DATA.reading.part3.questions.map((q) => (
-                <div key={q.id} style={{ marginBottom: 14, padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14 }}>{q.label}</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    {q.options.map((opt) => {
-                      const key = opt.charAt(0);
-                      const checked = mcqAnswers[q.id] === key;
-                      return (
-                        <label key={key} style={{ padding: '6px 10px', borderRadius: 6, background: checked ? '#dbeafe' : '#fff', border: checked ? '1px solid #2563eb' : '1px solid #cbd5e1', cursor: 'pointer', fontSize: 14 }}>
-                          <input
-                            type="radio"
-                            name={`q_${q.id}`}
-                            checked={checked}
-                            onChange={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
-                            style={{ marginRight: 6 }}
-                          />
-                          {opt}
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* --- WRITING PART 1 --- */}
-        {activeTab === 'W1' && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px' }}>
-            <div style={{ maxWidth: 860, margin: '0 auto' }}>
-              <h2 style={{ marginTop: 0 }}>WRITING PART 1 — Sentence Transformation (Questions 1–5)</h2>
-              <p style={{ fontSize: 14, color: '#475569' }}>Rewrite the following sentences using the cue words so that the second sentence has the same meaning with the first one.</p>
+      {/* ================= NỘI DUNG KỸ NĂNG 3: WRITING (30 PHÚT) ================= */}
+      {examStage === 'writing' && (
+        <div style={{ maxWidth: 960, width: '100%', margin: '18px auto', padding: '0 16px', flex: 1 }}>
+          {subPart === 1 && (
+            <div style={{ background: '#fff', padding: 20, borderRadius: 10, border: '1px solid #cbd5e1' }}>
+              <h3 style={{ marginTop: 0, color: '#0369a1' }}>WRITING PART 1: Hoàn thành câu (5 câu)</h3>
               {TEST1_DATA.writing.part1.map((q, idx) => (
-                <div key={q.id} style={{ marginBottom: 20, paddingBottom: 16, borderBottom: '1px solid #e2e8f0' }}>
-                  <div style={{ fontWeight: 700, marginBottom: 8 }}>{q.id}. {q.original}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div key={idx} style={{ marginBottom: 14, paddingBottom: 12, borderBottom: '1px dashed #e2e8f0' }}>
+                  <div style={{ fontWeight: 600, marginBottom: 6 }}>
+                    {idx + 1}. {q.original}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <span>{q.prefix}</span>
                     <input
-                      type="text"
-                      value={w1Ans[idx]}
+                      value={wPart1[idx]}
                       onChange={(e) => {
-                        const next = [...w1Ans];
+                        const next = [...wPart1];
                         next[idx] = e.target.value;
-                        setW1Ans(next);
+                        setWPart1(next);
                       }}
                       spellCheck={false}
-                      style={{ flex: 1, minWidth: 260, padding: '8px 10px', border: '1px solid #94a3b8', borderRadius: 6, fontSize: 15 }}
+                      placeholder="Nhập phần còn thiếu..."
+                      style={{ flex: 1, minWidth: 220, padding: '8px 10px', border: '1px solid #94a3b8', borderRadius: 6 }}
                     />
                     <span>{q.suffix}</span>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* --- WRITING PART 2 --- */}
-        {activeTab === 'W2' && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px' }}>
-            <div style={{ maxWidth: 860, margin: '0 auto' }}>
-              <h2 style={{ marginTop: 0 }}>WRITING PART 2 — Short Note (35–45 words)</h2>
-              <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', padding: 18, borderRadius: 8, marginBottom: 16, whiteSpace: 'pre-line', lineHeight: 1.65 }}>
+          {subPart === 2 && (
+            <div style={{ background: '#fff', padding: 20, borderRadius: 10, border: '1px solid #cbd5e1' }}>
+              <h3 style={{ marginTop: 0, color: '#0369a1' }}>WRITING PART 2: Viết ghi chú / thư ngắn (35–45 từ)</h3>
+              <div style={{ background: '#f8fafc', padding: 14, borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 12, whiteSpace: 'pre-line', lineHeight: 1.6 }}>
                 {TEST1_DATA.writing.part2.prompt}
               </div>
               <textarea
-                rows={9}
-                value={w2Text}
-                onChange={(e) => setW2Text(e.target.value)}
-                spellCheck={false}
-                placeholder="Type your note here (35 - 45 words)..."
-                style={{ width: '100%', padding: 14, border: '1px solid #94a3b8', borderRadius: 8, fontSize: 15, lineHeight: 1.6 }}
-              />
-              <div style={{ marginTop: 8, fontWeight: 700, fontSize: 13, color: '#334155' }}>
-                Số từ hiện tại: {w2Text.trim() ? w2Text.trim().split(/\s+/).length : 0} từ (Chuẩn: 35–45 từ)
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* --- SPEAKING PART 1 & 2 --- */}
-        {(activeTab === 'S1' || activeTab === 'S2') && (
-          <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px' }}>
-            <div style={{ maxWidth: 860, margin: '0 auto' }}>
-              {activeTab === 'S1' ? (
-                <>
-                  <h2 style={{ marginTop: 0 }}>SPEAKING PART 1 — Social Interaction (2 minutes)</h2>
-                  <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', padding: 18, borderRadius: 10, marginBottom: 16 }}>
-                    {TEST1_DATA.speaking.part1.map((item, i) => (
-                      <div key={i} style={{ fontWeight: 700, fontSize: 15, marginBottom: 10 }}>{item.q}</div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h2 style={{ marginTop: 0 }}>SPEAKING PART 2 — Topic Presentation (5 minutes)</h2>
-                  <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', padding: 18, borderRadius: 10, marginBottom: 16, whiteSpace: 'pre-line', fontWeight: 700, lineHeight: 1.7 }}>
-                    {TEST1_DATA.speaking.part2.prompt}
-                  </div>
-                </>
-              )}
-              <label style={{ display: 'block', fontWeight: 700, marginBottom: 8, fontSize: 14 }}>
-                Khung ghi chú dàn ý chuẩn bị nói (Outline Notes):
-              </label>
-              <textarea
                 rows={7}
-                value={speakingNotes}
-                onChange={(e) => setSpeakingNotes(e.target.value)}
-                placeholder="Ghi nhanh các ý chính chuẩn bị cho phần thi Nói..."
-                style={{ width: '100%', padding: 14, border: '1px solid #94a3b8', borderRadius: 8, fontSize: 15 }}
+                value={wPart2}
+                onChange={(e) => setWPart2(e.target.value)}
+                spellCheck={false}
+                placeholder="Viết bài của bạn tại đây (35 - 45 từ)..."
+                style={{ width: '100%', padding: 12, border: '1px solid #94a3b8', borderRadius: 8, fontSize: 15, boxSizing: 'border-box' }}
               />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Thanh điều hướng 4 kỹ năng ở đáy màn hình */}
-      <div style={{ minHeight: 54, background: '#e2e8f0', borderTop: '1px solid #cbd5e1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 14px', flexWrap: 'wrap', gap: 8, flexShrink: 0, zIndex: 20 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          {[
-            { group: 'Listening', items: [{ id: 'L1', label: 'P1' }, { id: 'L2', label: 'P2' }, { id: 'L3', label: 'P3' }] },
-            { group: 'Reading', items: [{ id: 'R1', label: 'P1' }, { id: 'R2', label: 'P2' }, { id: 'R3', label: 'P3' }] },
-            { group: 'Writing', items: [{ id: 'W1', label: 'P1' }, { id: 'W2', label: 'P2' }] },
-            { group: 'Speaking', items: [{ id: 'S1', label: 'P1' }, { id: 'S2', label: 'P2' }] }
-          ].map((blk) => (
-            <div key={blk.group} style={{ display: 'flex', border: '1px solid #64748b', background: '#fff', borderRadius: 4, overflow: 'hidden' }}>
-              <div style={{ background: '#334155', color: '#fff', padding: '5px 8px', fontSize: 11, fontWeight: 700 }}>
-                {blk.group}
+              <div style={{ marginTop: 6, fontSize: 13, color: '#475569', fontWeight: 600 }}>
+                Số từ hiện tại: {wPart2.trim() ? wPart2.trim().split(/\s+/).length : 0} từ
               </div>
-              {blk.items.map((it) => (
-                <button
-                  key={it.id}
-                  onClick={() => setActiveTab(it.id)}
-                  style={{
-                    padding: '5px 10px',
-                    border: 'none',
-                    borderLeft: '1px solid #cbd5e1',
-                    background: activeTab === it.id ? '#e53e3e' : '#fff',
-                    color: activeTab === it.id ? '#fff' : '#1e293b',
-                    fontWeight: 700,
-                    fontSize: 12,
-                    cursor: 'pointer'
-                  }}
-                >
-                  {it.label}
-                </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ================= KỸ NĂNG 4 - PART 1: THU ÂM TRỰC TIẾP 2 PHÚT ================= */}
+      {examStage === 'speaking_p1' && (
+        <div style={{ maxWidth: 920, width: '100%', margin: '24px auto', padding: '0 16px' }}>
+          <div style={{ borderRadius: 6, overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: 24 }}>
+            <div style={{ background: '#be123c', color: '#fff', padding: '10px 16px', fontWeight: 700, fontSize: 16 }}>
+              BÀI NÓI SỐ 1 ĐANG ĐƯỢC THU ÂM TRỰC TIẾP! ({formatMMSS(timeLeft)})
+            </div>
+            <div style={{ background: '#090d16', height: 54, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 4, padding: '0 16px 6px' }}>
+              {waveBars.map((h, i) => (
+                <div key={i} style={{ width: 6, height: `${h}%`, background: '#38bdf8', borderRadius: 2, transition: 'height 0.15s' }} />
               ))}
             </div>
-          ))}
-
-          <button onClick={goNextPart} title="Phần tiếp theo" style={{ width: 32, height: 32, borderRadius: '50%', border: '2px solid #2563eb', background: '#38b2ac', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>
-            &gt;
-          </button>
-        </div>
-
-        <button
-          onClick={() => {
-            setToastMsg('✔ Đã lưu toàn bộ đáp án hiện tại!');
-            setTimeout(() => setToastMsg(''), 2200);
-          }}
-          style={{ background: '#e53e3e', color: '#fff', border: 'none', padding: '7px 18px', borderRadius: 16, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}
-        >
-          LƯU BÀI
-        </button>
-      </div>
-
-      {/* Hộp thoại xác nhận nộp bài */}
-      {confirmModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 16 }}>
-          <div style={{ background: '#fff', padding: 26, borderRadius: 10, maxWidth: 420, textAlign: 'center' }}>
-            <h3 style={{ marginTop: 0 }}>Xác nhận nộp bài thi TEST 1?</h3>
-            <p style={{ fontSize: 14, color: '#dc2626' }}>Hệ thống sẽ chấm điểm tự động 40 câu trắc nghiệm, chấm AI bài viết và gửi báo cáo về cho Thầy Tuấn.</p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 18 }}>
-              <button onClick={() => handleSubmitExam(false)} style={{ background: '#e53e3e', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: 18, fontWeight: 700, cursor: 'pointer' }}>Đồng ý nộp</button>
-              <button onClick={() => setConfirmModal(false)} style={{ background: '#38b2ac', color: '#fff', border: 'none', padding: '8px 20px', borderRadius: 18, fontWeight: 700, cursor: 'pointer' }}>Làm tiếp</button>
+            <div style={{ background: '#be123c', color: '#fff', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <button
+                onClick={() => goToStage('speaking_p2_prep60')}
+                style={{ background: '#f43f5e', color: '#fff', border: '1px solid #fda4af', padding: '6px 14px', borderRadius: 4, fontWeight: 700, cursor: 'pointer' }}
+              >
+                DỪNG THU
+              </button>
+              <span style={{ fontSize: 13, fontStyle: 'italic' }}>
+                (CHỈ BẤM DỪNG THU KHI ĐÃ HOÀN THÀNH BÀI TRẢ LỜI CỦA MÌNH)
+              </span>
             </div>
+          </div>
+
+          <div style={{ background: '#fff', padding: 24, borderRadius: 10, border: '1px solid #cbd5e1' }}>
+            <h3 style={{ marginTop: 0, color: '#0f172a' }}>1. Part 1: Social Interaction (2&apos;)</h3>
+            <ol style={{ lineHeight: 2, fontSize: 16, color: '#1e293b' }}>
+              {TEST1_DATA.speaking.part1.questions.map((q, i) => (
+                <li key={i}>{q}</li>
+              ))}
+            </ol>
+            <div style={{ fontSize: 13, color: '#0369a1', marginTop: 8 }}>{micStatus}</div>
+            <textarea
+              rows={3}
+              value={spNotesP1}
+              onChange={(e) => setSpNotesP1(e.target.value)}
+              placeholder="Ghi chú nhanh dàn ý Part 1 (không bắt buộc)..."
+              style={{ width: '100%', marginTop: 12, padding: 10, border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box' }}
+            />
           </div>
         </div>
       )}
+
+      {/* ================= KỸ NĂNG 4 - PART 2: 1 PHÚT CHUẨN BỊ + 4 PHÚT NÓI ================= */}
+      {(examStage === 'speaking_p2_prep60' || examStage === 'speaking_p2_rec') && (
+        <div style={{ maxWidth: 920, width: '100%', margin: '24px auto', padding: '0 16px' }}>
+          {examStage === 'speaking_p2_prep60' ? (
+            <div style={{ background: '#334155', color: '#fff', padding: '18px 24px', borderRadius: 8, marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 17 }}>THỜI GIAN CHUẨN BỊ PART 2: {timeLeft} GIÂY</div>
+                <div style={{ fontSize: 13, color: '#cbd5e1', marginTop: 4 }}>
+                  Hệ thống đang TẮT chức năng ghi âm để bạn đọc đề và chuẩn bị dàn ý. Hết 60 giây máy sẽ tự động mở thu âm 4 phút.
+                </div>
+              </div>
+              <button
+                disabled
+                style={{ background: '#64748b', color: '#e2e8f0', border: 'none', padding: '10px 16px', borderRadius: 6, fontWeight: 700, cursor: 'not-allowed' }}
+              >
+                🔇 Đang tắt ghi âm
+              </button>
+            </div>
+          ) : (
+            <div style={{ borderRadius: 6, overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', marginBottom: 24 }}>
+              <div style={{ background: '#be123c', color: '#fff', padding: '10px 16px', fontWeight: 700, fontSize: 16 }}>
+                BÀI NÓI SỐ 2 ĐANG ĐƯỢC THU ÂM TRỰC TIẾP! ({formatMMSS(timeLeft)})
+              </div>
+              <div style={{ background: '#090d16', height: 54, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 4, padding: '0 16px 6px' }}>
+                {waveBars.map((h, i) => (
+                  <div key={i} style={{ width: 6, height: `${h}%`, background: '#38bdf8', borderRadius: 2, transition: 'height 0.15s' }} />
+                ))}
+              </div>
+              <div style={{ background: '#be123c', color: '#fff', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 16 }}>
+                <button
+                  onClick={() => handleFinalSubmit(false)}
+                  style={{ background: '#16a34a', color: '#fff', border: '1px solid #86efac', padding: '6px 16px', borderRadius: 4, fontWeight: 700, cursor: 'pointer' }}
+                >
+                  DỪNG THU & NỘP TOÀN BỘ BÀI THI
+                </button>
+                <span style={{ fontSize: 13, fontStyle: 'italic' }}>
+                  (CHỈ BẤM KHI ĐÃ HOÀN THÀNH PHẦN TRẢ LỜI PART 2)
+                </span>
+              </div>
+            </div>
+          )}
+
+          <div style={{ background: '#fff', padding: 24, borderRadius: 10, border: '1px solid #cbd5e1' }}>
+            <h3 style={{ marginTop: 0, color: '#0f172a' }}>2. Part 2: Topic Discussion (1&apos; chuẩn bị + 4&apos; nói)</h3>
+            <div style={{ background: '#f8fafc', padding: 16, borderRadius: 8, border: '1px solid #e2e8f0', lineHeight: 1.7, whiteSpace: 'pre-line', fontSize: 16 }}>
+              {TEST1_DATA.speaking.part2.topic}
+            </div>
+            <textarea
+              rows={4}
+              value={spNotesP2}
+              onChange={(e) => setSpNotesP2(e.target.value)}
+              placeholder="Ghi chú nhanh dàn ý trong 1 phút chuẩn bị..."
+              style={{ width: '100%', marginTop: 14, padding: 10, border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box' }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ================= THANH CÔNG CỤ CHUYỂN PART CỐ ĐỊNH DƯỚI ĐÁY ================= */}
+      <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: '#ffffff', borderTop: '2px solid #cbd5e1', padding: '10px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 50, boxShadow: '0 -2px 10px rgba(0,0,0,0.05)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{ fontWeight: 700, fontSize: 14, color: '#334155', marginRight: 6 }}>CHỌN PHẦN THI:</span>
+
+          {(examStage === 'listening' || examStage === 'reading') &&
+            [1, 2, 3].map((p) => (
+              <button
+                key={p}
+                onClick={() => {
+                  setSubPart(p);
+                  if (examStage === 'listening') setIsPlaying(false);
+                }}
+                style={{
+                  padding: '8px 22px',
+                  borderRadius: 6,
+                  border: subPart === p ? '1.5px solid #0284c7' : '1px solid #cbd5e1',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  cursor: 'pointer',
+                  background: subPart === p ? '#0284c7' : '#f8fafc',
+                  color: subPart === p ? '#fff' : '#1e293b',
+                }}
+              >
+                Part {p}
+              </button>
+            ))}
+
+          {examStage === 'writing' &&
+            [1, 2].map((p) => (
+              <button
+                key={p}
+                onClick={() => setSubPart(p)}
+                style={{
+                  padding: '8px 22px',
+                  borderRadius: 6,
+                  border: subPart === p ? '1.5px solid #0284c7' : '1px solid #cbd5e1',
+                  fontWeight: 700,
+                  fontSize: 14,
+                  cursor: 'pointer',
+                  background: subPart === p ? '#0284c7' : '#f8fafc',
+                  color: subPart === p ? '#fff' : '#1e293b',
+                }}
+              >
+                Part {p}
+              </button>
+            ))}
+
+          {(examStage === 'speaking_p1' || examStage === 'speaking_p2_prep60' || examStage === 'speaking_p2_rec') &&
+            [1, 2].map((p) => {
+              const isCurrentSpPart = (p === 1 && examStage === 'speaking_p1') || (p === 2 && examStage !== 'speaking_p1');
+              return (
+                <div
+                  key={p}
+                  style={{
+                    padding: '8px 22px',
+                    borderRadius: 6,
+                    border: isCurrentSpPart ? '1.5px solid #be123c' : '1px solid #cbd5e1',
+                    fontWeight: 700,
+                    fontSize: 14,
+                    background: isCurrentSpPart ? '#be123c' : '#f1f5f9',
+                    color: isCurrentSpPart ? '#fff' : '#64748b',
+                  }}
+                >
+                  Part {p}
+                </div>
+              );
+            })}
+        </div>
+
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>
+          {examStage === 'listening' && `Đang làm: Listening — Part ${subPart}`}
+          {examStage === 'reading' && `Đang làm: Reading — Part ${subPart}`}
+          {examStage === 'writing' && `Đang làm: Writing — Part ${subPart}`}
+          {examStage === 'speaking_p1' && 'Đang thi: Speaking — Part 1'}
+          {(examStage === 'speaking_p2_prep60' || examStage === 'speaking_p2_rec') && 'Đang thi: Speaking — Part 2'}
+        </div>
+      </div>
     </div>
   );
 }
