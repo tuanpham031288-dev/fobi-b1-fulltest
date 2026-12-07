@@ -1,7 +1,22 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { TEACHER_ADMIN, INITIAL_ACCOUNTS } from '../data/accounts';
+
+const FALLBACK_TEACHER = {
+  username: 'admin',
+  fullName: 'Giáo viên FOBI',
+  defaultPassword: 'admin',
+};
+
+const FALLBACK_ACCOUNTS = [
+  {
+    username: 'HN0509190001',
+    password: '592247',
+    fullName: 'Đồng Trung Chính',
+    sbd: 'HY20001',
+    group: 'Chính thức',
+  },
+];
 
 function PictureChoiceSVG({ questionId, optionKey }) {
   if (questionId === 'L1_Q1') {
@@ -824,8 +839,8 @@ function capitalize(str) {
 }
 
 export default function FobiB1ExamPage() {
-  const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS);
-  const [teacherPass, setTeacherPass] = useState(TEACHER_ADMIN.defaultPassword);
+  const [accounts, setAccounts] = useState(FALLBACK_ACCOUNTS);
+  const [teacherPass, setTeacherPass] = useState(FALLBACK_TEACHER.defaultPassword);
   const [currentUser, setCurrentUser] = useState(null);
   const [isTeacher, setIsTeacher] = useState(false);
 
@@ -904,7 +919,10 @@ export default function FobiB1ExamPage() {
       const savedAcc = localStorage.getItem('fobi_b1_accounts');
       const savedTPass = localStorage.getItem('fobi_b1_teacher_pass');
       const savedLogs = localStorage.getItem('fobi_b1_logs');
-      if (savedAcc) setAccounts(JSON.parse(savedAcc));
+      if (savedAcc) {
+        const parsed = JSON.parse(savedAcc);
+        if (Array.isArray(parsed) && parsed.length > 0) setAccounts(parsed);
+      }
       if (savedTPass) setTeacherPass(savedTPass);
       if (savedLogs) setSubmissionLogs(JSON.parse(savedLogs));
     } catch (e) {}
@@ -1150,9 +1168,9 @@ export default function FobiB1ExamPage() {
     const u = usernameInput.trim();
     const p = passwordInput.trim();
 
-    if (u === TEACHER_ADMIN.username && p === teacherPass) {
+    if (u === FALLBACK_TEACHER.username && p === teacherPass) {
       setIsTeacher(true);
-      setCurrentUser({ username: u, fullName: TEACHER_ADMIN.fullName, sbd: 'ADMIN' });
+      setCurrentUser({ username: u, fullName: FALLBACK_TEACHER.fullName, sbd: 'ADMIN' });
       setLoginError('');
       return;
     }
@@ -1174,11 +1192,13 @@ export default function FobiB1ExamPage() {
   const handleChangePassword = (e) => {
     e.preventDefault();
     const u = cpUser.trim();
-    if (u === TEACHER_ADMIN.username) {
+    if (u === FALLBACK_TEACHER.username) {
       if (cpOldPass !== teacherPass) return setCpMsg('Mật khẩu cũ không đúng.');
       if (cpNewPass.length < 4) return setCpMsg('Mật khẩu mới cần ít nhất 4 ký tự.');
       setTeacherPass(cpNewPass);
-      localStorage.setItem('fobi_b1_teacher_pass', cpNewPass);
+      try {
+        localStorage.setItem('fobi_b1_teacher_pass', cpNewPass);
+      } catch (err) {}
       setCpMsg('Đã đổi mật khẩu Giáo viên thành công!');
       return;
     }
@@ -1189,7 +1209,9 @@ export default function FobiB1ExamPage() {
     const updated = [...accounts];
     updated[idx] = { ...updated[idx], password: cpNewPass };
     setAccounts(updated);
-    localStorage.setItem('fobi_b1_accounts', JSON.stringify(updated));
+    try {
+      localStorage.setItem('fobi_b1_accounts', JSON.stringify(updated));
+    } catch (err) {}
     setCpMsg(`Đã đổi mật khẩu cho tài khoản ${u} thành công!`);
   };
 
@@ -1220,7 +1242,9 @@ export default function FobiB1ExamPage() {
       setSpeakerPlaying(false);
       setSpeakerProgress(0);
       setSpeakerSec(0);
-      window.speechSynthesis?.cancel();
+      try {
+        window.speechSynthesis?.cancel();
+      } catch (e) {}
       return;
     }
     setSpeakerSec(0);
@@ -1243,7 +1267,9 @@ export default function FobiB1ExamPage() {
   const togglePretestRecord = async () => {
     if (pretestRecording) {
       if (pretestRecorderRef.current && pretestRecorderRef.current.state !== 'inactive') {
-        pretestRecorderRef.current.stop();
+        try {
+          pretestRecorderRef.current.stop();
+        } catch (e) {}
       }
       setPretestRecording(false);
       return;
@@ -1281,9 +1307,11 @@ export default function FobiB1ExamPage() {
     if (pretestAudioUrl === 'SIMULATED') {
       playFallbackTone(1.5);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance('Testing microphone one two three. Audio check complete.');
-        u.lang = 'en-US';
-        window.speechSynthesis.speak(u);
+        try {
+          const u = new SpeechSynthesisUtterance('Testing microphone one two three. Audio check complete.');
+          u.lang = 'en-US';
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
       }
       return;
     }
@@ -1353,7 +1381,9 @@ export default function FobiB1ExamPage() {
 
     if (targetSkill === currentSkill) {
       if (currentSkill === 'listening' && targetPart !== currentPart) {
-        window.speechSynthesis?.cancel();
+        try {
+          window.speechSynthesis?.cancel();
+        } catch (e) {}
       }
       setCurrentPart(targetPart);
       return;
@@ -1398,13 +1428,21 @@ export default function FobiB1ExamPage() {
           question: `Bạn có muốn tiếp tục chuyển sang Part ${currentPart + 1} ?`,
           showLockNote: false,
           onConfirm: () => {
-            if (currentSkill === 'listening') window.speechSynthesis?.cancel();
+            if (currentSkill === 'listening') {
+              try {
+                window.speechSynthesis?.cancel();
+              } catch (e) {}
+            }
             setCurrentPart(currentPart + 1);
             setModalConfig(null);
           },
         });
       } else {
-        if (currentSkill === 'listening') window.speechSynthesis?.cancel();
+        if (currentSkill === 'listening') {
+          try {
+            window.speechSynthesis?.cancel();
+          } catch (e) {}
+        }
         setCurrentPart(currentPart + 1);
       }
     } else {
@@ -1600,30 +1638,6 @@ export default function FobiB1ExamPage() {
     const speakingScore =
       speakingRecordings.part1Duration > 0 || speakingRecordings.part2Duration > 0 ? '7.5' : '5.0';
 
-    let aiWritingSample = '';
-    try {
-      const res = await fetch('/api/grade-test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          studentName: currentUser?.username || 'Candidate',
-          sbd: currentUser?.sbd || 'HY20001',
-          testTitle: `FOBI KC - B1 TEST 1 (Đề số ${examNumber})`,
-          listeningScore10: `${listeningScore} (${lCorrect}/${lTotal})`,
-          readingScore10: `${readingScore} (${rCorrect}/${rTotal})`,
-          mcqAudit: auditLines.join(', '),
-          part1Questions: EXAM_DATA.writing.parts[1].items.map((i) => i.first),
-          part1Answers: EXAM_DATA.writing.parts[1].items.map((i) => answers[i.id] || ''),
-          part2Prompt: EXAM_DATA.writing.parts[2].promptTitle,
-          part2Text: noteText,
-        }),
-      });
-      if (res.ok) {
-        const json = await res.json();
-        aiWritingSample = json.improvedSample || '';
-      }
-    } catch (e) {}
-
     const summary = {
       time: new Date().toLocaleString('vi-VN'),
       student: currentUser?.fullName || currentUser?.username || 'Đồng Trung Chính',
@@ -1639,7 +1653,6 @@ export default function FobiB1ExamPage() {
       noteWords,
       writingScore,
       speakingScore,
-      aiWritingSample,
     };
 
     setResultData(summary);
@@ -1715,18 +1728,6 @@ export default function FobiB1ExamPage() {
               </div>
             )}
           </div>
-
-          <div className="bg-white p-6 rounded-xl border border-slate-200">
-            <h3 className="font-bold text-slate-900 mb-3">2. Danh sách tài khoản học viên</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
-              {accounts.map((acc) => (
-                <div key={acc.username} className="border border-slate-200 rounded-lg p-3 bg-slate-50">
-                  <div className="font-bold text-sky-800">{acc.username} — {acc.password}</div>
-                  <div className="text-slate-600 mt-0.5">SBD: {acc.sbd} ({acc.group || 'Chính thức'})</div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     );
@@ -1734,14 +1735,14 @@ export default function FobiB1ExamPage() {
 
   if (!currentUser || screen === 'login') {
     return (
-      <section className="min-h-screen w-full bg-gradient-to-br from-[#1d64a6] via-[#3a4f9f] to-[#5b3b8c] flex flex-col justify-between p-6 sm:p-12 text-white font-sans">
-        <div className="flex justify-end">
+      <section className="min-h-screen w-full bg-gradient-to-br from-[#1d64a6] via-[#3a4f9f] to-[#5b3b8c] flex flex-col p-6 sm:p-10 text-white font-sans">
+        <div className="w-full flex justify-end">
           <div className="bg-white/15 border border-white/25 rounded-lg px-3.5 py-2 flex items-center gap-2 text-xs">
             <span className="text-blue-100">Chế độ luyện tập Vercel:</span>
             <select
               value={examNumber}
               onChange={(e) => setExamNumber(e.target.value)}
-              className="bg-slate-900/70 text-amber-300 font-bold px-2 py-1 rounded border border-white/20 outline-none cursor-pointer"
+              className="bg-slate-900/80 text-amber-300 font-bold px-2 py-1 rounded border border-white/20 outline-none cursor-pointer"
             >
               <option value="01">Đề luyện tập số 01 (TEST 1 Chuẩn)</option>
               <option value="02">Đề luyện tập số 02</option>
@@ -1752,112 +1753,114 @@ export default function FobiB1ExamPage() {
           </div>
         </div>
 
-        <div className="max-w-4xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-10 my-auto">
-          <div className="flex flex-col items-center justify-center text-center">
-            <svg viewBox="0 0 120 80" className="w-28 h-20 mb-2 drop-shadow">
-              <polygon points="60,8 78,24 60,40 42,24" fill="#ffffff" />
-              <polygon points="39,28 57,44 39,60 21,44" fill="#ffffff" opacity="0.92" />
-              <polygon points="81,28 99,44 81,60 63,44" fill="#ffffff" opacity="0.92" />
-            </svg>
-            <div className="text-3xl font-light tracking-widest text-white">FOBI</div>
-            <div className="text-xl sm:text-2xl font-light text-blue-100 mt-0.5">Language Testing System</div>
-          </div>
+        <div className="flex-1 flex items-center justify-center py-8">
+          <div className="max-w-4xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 items-center gap-10">
+            <div className="flex flex-col items-center justify-center text-center">
+              <svg viewBox="0 0 120 80" className="w-28 h-20 mb-2 drop-shadow">
+                <polygon points="60,8 78,24 60,40 42,24" fill="#ffffff" />
+                <polygon points="39,28 57,44 39,60 21,44" fill="#ffffff" opacity="0.92" />
+                <polygon points="81,28 99,44 81,60 63,44" fill="#ffffff" opacity="0.92" />
+              </svg>
+              <div className="text-3xl font-light tracking-widest text-white">FOBI</div>
+              <div className="text-xl sm:text-2xl font-light text-blue-100 mt-0.5">Language Testing System</div>
+            </div>
 
-          <div className="bg-[#2c3e75]/75 p-8 sm:p-10 rounded-md shadow-xl border border-white/10">
-            {!showChangePass ? (
-              <form onSubmit={handleLogin} className="space-y-6">
-                <div>
-                  <input
-                    type="text"
-                    value={usernameInput}
-                    onChange={(e) => setUsernameInput(e.target.value)}
-                    placeholder="Nhập tài khoản"
-                    required
-                    className="w-full bg-transparent border-b border-blue-200/60 focus:border-emerald-400 py-2.5 text-white placeholder-blue-200/80 text-sm outline-none transition"
-                  />
-                </div>
-                <div>
-                  <input
-                    type="password"
-                    value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
-                    placeholder="Nhập mật khẩu"
-                    required
-                    className="w-full bg-transparent border-b border-blue-200/60 focus:border-emerald-400 py-2.5 text-white placeholder-blue-200/80 text-sm outline-none transition"
-                  />
-                </div>
-
-                {loginError && (
-                  <div className="bg-rose-600/90 text-white text-xs px-3 py-2 rounded">
-                    {loginError}
+            <div className="bg-[#2c3e75]/80 p-8 sm:p-10 rounded-md shadow-xl border border-white/15">
+              {!showChangePass ? (
+                <form onSubmit={handleLogin} className="space-y-6">
+                  <div>
+                    <input
+                      type="text"
+                      value={usernameInput}
+                      onChange={(e) => setUsernameInput(e.target.value)}
+                      placeholder="Nhập tài khoản"
+                      required
+                      className="w-full bg-transparent border-b border-blue-200/60 focus:border-emerald-400 py-2.5 text-white placeholder-blue-200/80 text-sm outline-none transition"
+                    />
                   </div>
-                )}
+                  <div>
+                    <input
+                      type="password"
+                      value={passwordInput}
+                      onChange={(e) => setPasswordInput(e.target.value)}
+                      placeholder="Nhập mật khẩu"
+                      required
+                      className="w-full bg-transparent border-b border-blue-200/60 focus:border-emerald-400 py-2.5 text-white placeholder-blue-200/80 text-sm outline-none transition"
+                    />
+                  </div>
 
-                <button
-                  type="submit"
-                  className="w-full bg-[#10b981] hover:bg-[#059669] text-white font-semibold py-2.5 rounded-full shadow-lg tracking-wide text-sm transition cursor-pointer"
-                >
-                  ĐĂNG NHẬP
-                </button>
+                  {loginError && (
+                    <div className="bg-rose-600/90 text-white text-xs px-3 py-2 rounded">
+                      {loginError}
+                    </div>
+                  )}
 
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowChangePass(true);
-                      setCpMsg('');
-                    }}
-                    className="text-xs text-blue-200/85 underline hover:text-white cursor-pointer"
-                  >
-                    Đổi mật khẩu tài khoản
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleChangePassword} className="space-y-4">
-                <div className="text-base font-bold text-white">Đổi mật khẩu tài khoản</div>
-                <input
-                  type="text"
-                  value={cpUser}
-                  onChange={(e) => setCpUser(e.target.value)}
-                  placeholder="Tên đăng nhập"
-                  required
-                  className="w-full bg-white/10 border border-white/25 rounded px-3 py-2 text-sm text-white outline-none"
-                />
-                <input
-                  type="password"
-                  value={cpOldPass}
-                  onChange={(e) => setCpOldPass(e.target.value)}
-                  placeholder="Mật khẩu hiện tại"
-                  required
-                  className="w-full bg-white/10 border border-white/25 rounded px-3 py-2 text-sm text-white outline-none"
-                />
-                <input
-                  type="password"
-                  value={cpNewPass}
-                  onChange={(e) => setCpNewPass(e.target.value)}
-                  placeholder="Mật khẩu mới"
-                  required
-                  className="w-full bg-white/10 border border-white/25 rounded px-3 py-2 text-sm text-white outline-none"
-                />
-                {cpMsg && <div className="text-xs text-emerald-300 font-semibold">{cpMsg}</div>}
-                <div className="flex gap-2 pt-1">
                   <button
                     type="submit"
-                    className="flex-1 bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold py-2.5 rounded-full cursor-pointer"
+                    className="w-full bg-[#10b981] hover:bg-[#059669] text-white font-semibold py-2.5 rounded-full shadow-lg tracking-wide text-sm transition cursor-pointer"
                   >
-                    Lưu mật khẩu
+                    ĐĂNG NHẬP
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowChangePass(false)}
-                    className="px-4 py-2.5 rounded-full border border-white/40 text-xs text-white cursor-pointer"
-                  >
-                    Quay lại
-                  </button>
-                </div>
-              </form>
-            )}
+
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowChangePass(true);
+                        setCpMsg('');
+                      }}
+                      className="text-xs text-blue-200/85 underline hover:text-white cursor-pointer"
+                    >
+                      Đổi mật khẩu tài khoản
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <form onSubmit={handleChangePassword} className="space-y-4">
+                  <div className="text-base font-bold text-white">Đổi mật khẩu tài khoản</div>
+                  <input
+                    type="text"
+                    value={cpUser}
+                    onChange={(e) => setCpUser(e.target.value)}
+                    placeholder="Tên đăng nhập"
+                    required
+                    className="w-full bg-white/10 border border-white/25 rounded px-3 py-2 text-sm text-white outline-none"
+                  />
+                  <input
+                    type="password"
+                    value={cpOldPass}
+                    onChange={(e) => setCpOldPass(e.target.value)}
+                    placeholder="Mật khẩu hiện tại"
+                    required
+                    className="w-full bg-white/10 border border-white/25 rounded px-3 py-2 text-sm text-white outline-none"
+                  />
+                  <input
+                    type="password"
+                    value={cpNewPass}
+                    onChange={(e) => setCpNewPass(e.target.value)}
+                    placeholder="Mật khẩu mới"
+                    required
+                    className="w-full bg-white/10 border border-white/25 rounded px-3 py-2 text-sm text-white outline-none"
+                  />
+                  {cpMsg && <div className="text-xs text-emerald-300 font-semibold">{cpMsg}</div>}
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="submit"
+                      className="flex-1 bg-[#10b981] hover:bg-[#059669] text-white text-xs font-bold py-2.5 rounded-full cursor-pointer"
+                    >
+                      Lưu mật khẩu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePass(false)}
+                      className="px-4 py-2.5 rounded-full border border-white/40 text-xs text-white cursor-pointer"
+                    >
+                      Quay lại
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1870,10 +1873,7 @@ export default function FobiB1ExamPage() {
   }
 
   if (screen === 'pretest') {
-    const candidateName =
-      currentUser.username === 'HN0509190001'
-        ? 'Đồng Trung Chính'
-        : currentUser.fullName || currentUser.username;
+    const candidateName = currentUser.fullName || currentUser.username;
 
     return (
       <section className="min-h-screen w-full bg-gradient-to-br from-[#1d64a6] via-[#3a4f9f] to-[#5b3b8c] flex flex-col justify-center p-4 sm:p-8 text-white font-sans">
@@ -2067,10 +2067,7 @@ export default function FobiB1ExamPage() {
     );
   }
 
-  const candidateName =
-    currentUser.username === 'HN0509190001'
-      ? 'Đồng Trung Chính'
-      : currentUser.fullName || currentUser.username;
+  const candidateName = currentUser.fullName || currentUser.username;
   const scopeStats = getScopeStats(currentSkill);
   const w1Stats = getPartStats('writing', 1);
 
