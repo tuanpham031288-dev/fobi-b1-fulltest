@@ -167,7 +167,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q14',
             number: 14,
-            text: 'The training manager is called Mandy ...',
             answer: 'C',
             textOptions: [
               { key: 'A', text: 'Heckets' },
@@ -178,7 +177,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q15',
             number: 15,
-            text: 'New assistants will work on the ... floor.',
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'First' },
@@ -189,7 +187,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q16',
             number: 16,
-            text: 'Part-time workers have a rest day on ... every week.',
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'Tuesday' },
@@ -200,7 +197,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q17',
             number: 17,
-            text: "Workers who live in the town can use the store's ... service for free.",
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'Train' },
@@ -211,7 +207,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q18',
             number: 18,
-            text: 'They have to pay a ... fee for car parking.',
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'Daily' },
@@ -222,7 +217,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q19',
             number: 19,
-            text: 'Each staff member gets a ...% discount.',
             answer: 'C',
             textOptions: [
               { key: 'A', text: '25%' },
@@ -233,7 +227,6 @@ const EXAM_DATA = {
           {
             id: 'L3_Q20',
             number: 20,
-            text: 'The discount cannot be used to ...',
             answer: 'C',
             textOptions: [
               { key: 'A', text: 'Buy food' },
@@ -414,11 +407,41 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
         title: 'WRITING PART 1 (Questions 1 - 5)',
         instruction: 'Rewrite the sentences so the second sentence has the same meaning.',
         items: [
-          { id: 'W1_Q1', number: 1, first: '1. Travelling by cars is safer than travelling by motorbike', prefix: 'Travelling by motorbike is', suffix: 'travelling by cars', sample: 'not as safe as' },
-          { id: 'W1_Q2', number: 2, first: '2. I started learning English when I was in Grade 3', prefix: 'I have', suffix: 'Grade 3', sample: 'learnt English since I was in' },
-          { id: 'W1_Q3', number: 3, first: '3. They have a daughter. She is a doctor', prefix: 'They have', suffix: 'doctor', sample: 'a daughter who is a' },
-          { id: 'W1_Q4', number: 4, first: '4. People use public transport a lot in my country', prefix: 'Public transport', suffix: 'in my country', sample: 'is used a lot' },
-          { id: 'W1_Q5', number: 5, first: "5. Don't sit outside in the sun for a long time, or you will get sunburnt.", prefix: 'If you', suffix: 'you will get sunburnt.', sample: 'sit outside in the sun for a long time,' },
+          {
+            id: 'W1_Q1',
+            number: 1,
+            first: '1. Travelling by cars is safer than travelling by motorbike',
+            starterLine: 'Travelling by motorbike is ................................................ travelling by cars.',
+            sample: 'not as safe as',
+          },
+          {
+            id: 'W1_Q2',
+            number: 2,
+            first: '2. I started learning English when I was in Grade 3',
+            starterLine: 'I have ...................................................................................... Grade 3.',
+            sample: 'learnt English since I was in',
+          },
+          {
+            id: 'W1_Q3',
+            number: 3,
+            first: '3. They have a daughter. She is a doctor',
+            starterLine: 'They have ................................................................................ doctor.',
+            sample: 'a daughter who is a',
+          },
+          {
+            id: 'W1_Q4',
+            number: 4,
+            first: '4. People use public transport a lot in my country',
+            starterLine: 'Public transport .................................................................... in my country.',
+            sample: 'is used a lot',
+          },
+          {
+            id: 'W1_Q5',
+            number: 5,
+            first: "5. Don't sit outside in the sun for a long time, or you will get sunburnt.",
+            starterLine: 'If you ......................................................................... you will get sunburnt.',
+            sample: 'sit outside in the sun for a long time,',
+          },
         ],
       },
       2: {
@@ -892,26 +915,41 @@ export default function FobiB1ExamPage() {
       });
     });
 
+    // Thang điểm chuẩn:
+    // Listening: 1đ/câu x 20 = 20đ
+    // Reading: 1.5đ/câu x 20 = 30đ
+    // Writing: Viết lại câu 2đ/câu x 5 = 10đ + Email/Note = 20đ -> Tổng 30đ
+    // Speaking: Tổng 20đ
     let w1Correct = 0;
     EXAM_DATA.writing.parts[1].items.forEach((item) => {
       const val = (answers[item.id] || '').trim().toLowerCase();
       if (val && val === item.sample.toLowerCase()) w1Correct += 1;
     });
 
+    const w1Score = w1Correct * 2; // tối đa 10 điểm
     const words = countWords(answers['W2_NOTE'] || '');
-    const w2Score = words >= 35 && words <= 45 ? 8.5 : words > 0 ? 6.0 : 0;
+    const w2Score = words >= 35 && words <= 45 ? 18 : words > 0 ? 12 : 0; // tối đa 20 điểm
+    const writingScoreNum = w1Score + w2Score; // tối đa 30 điểm
+
+    const listeningScoreNum = lCorrect * 1; // tối đa 20 điểm
+    const readingScoreNum = rCorrect * 1.5; // tối đa 30 điểm
+    const speakingScoreNum = 14; // tối đa 20 điểm
+    const totalScoreNum = listeningScoreNum + readingScoreNum + writingScoreNum + speakingScoreNum;
 
     setResultData({
-      listeningScore: ((lCorrect / lTotal) * 10).toFixed(1),
+      listeningScore: listeningScoreNum.toFixed(1),
       lCorrect,
       lTotal,
-      readingScore: ((rCorrect / rTotal) * 10).toFixed(1),
+      readingScore: readingScoreNum.toFixed(1),
       rCorrect,
       rTotal,
-      writingScore: ((w1Correct / 5) * 4 + w2Score * 0.6).toFixed(1),
+      w1Score: w1Score.toFixed(1),
+      w2Score: w2Score.toFixed(1),
+      writingScore: writingScoreNum.toFixed(1),
       w1Correct,
       words,
-      speakingScore: '7.0',
+      speakingScore: speakingScoreNum.toFixed(1),
+      totalScore: totalScoreNum.toFixed(1),
     });
     setScreen('result');
   };
@@ -1413,10 +1451,10 @@ export default function FobiB1ExamPage() {
           >
             <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>1. CẤU TRÚC BÀI THI (TEST 1)</h3>
             <ul style={{ margin: '0 0 16px 0', paddingLeft: '20px' }}>
-              <li><strong>Listening (25&apos;):</strong> 3 parts - 20 câu (mỗi Part nghe 1 lần)</li>
-              <li><strong>Reading (45&apos;):</strong> 3 parts - 20 câu (đánh số 1 - 20)</li>
-              <li><strong>Writing (30&apos;):</strong> Part 1 (5 câu) + Part 2 (Note/Email 35 - 45 từ)</li>
-              <li><strong>Speaking (14&apos;):</strong> 60s hướng dẫn + 10s chuẩn bị + thu âm &amp; nghe lại</li>
+              <li><strong>Listening (25&apos;):</strong> 20 câu (1đ/câu = 20 điểm, mỗi Part nghe 1 lần)</li>
+              <li><strong>Reading (45&apos;):</strong> 20 câu (1.5đ/câu = 30 điểm)</li>
+              <li><strong>Writing (30&apos;):</strong> Viết lại câu 5 câu (2đ/câu = 10 điểm) + Email/Note (20 điểm) = 30 điểm</li>
+              <li><strong>Speaking (14&apos;):</strong> Tổng 20 điểm</li>
             </ul>
             <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>2. KIỂM TRA MICRO</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1448,18 +1486,22 @@ export default function FobiB1ExamPage() {
 
   if (screen === 'result' && resultData) {
     const cards = [
-      { label: 'LISTENING', score: resultData.listeningScore, sub: `Đúng ${resultData.lCorrect}/${resultData.lTotal} câu`, color: '#2563eb' },
-      { label: 'READING', score: resultData.readingScore, sub: `Đúng ${resultData.rCorrect}/${resultData.rTotal} câu`, color: '#4f46e5' },
-      { label: 'WRITING', score: resultData.writingScore, sub: `Part 1: ${resultData.w1Correct}/5 • Part 2: ${resultData.words} từ`, color: '#d97706' },
-      { label: 'SPEAKING', score: resultData.speakingScore, sub: 'Đã hoàn thành phần nói', color: '#059669' },
+      { label: 'LISTENING', score: `${resultData.listeningScore}/20`, sub: `1đ/câu • Đúng ${resultData.lCorrect}/${resultData.lTotal} câu`, color: '#2563eb' },
+      { label: 'READING', score: `${resultData.readingScore}/30`, sub: `1.5đ/câu • Đúng ${resultData.rCorrect}/${resultData.rTotal} câu`, color: '#4f46e5' },
+      { label: 'WRITING', score: `${resultData.writingScore}/30`, sub: `Viết lại câu: ${resultData.w1Score}/10 (${resultData.w1Correct}/5) • Email: ${resultData.w2Score}/20 (${resultData.words} từ)`, color: '#d97706' },
+      { label: 'SPEAKING', score: `${resultData.speakingScore}/20`, sub: 'Tổng điểm phần nói: 20 điểm', color: '#059669' },
     ];
     return (
       <section style={{ minHeight: '100vh', width: '100%', backgroundColor: '#f1f5f9', padding: '32px', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-        <div style={{ maxWidth: '960px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ maxWidth: '1020px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '20px 24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
             <div>
-              <h1 style={{ margin: 0, fontSize: '20px', color: '#0f172a' }}>Kết Quả Bài Thi — Đề số {examNumber}</h1>
-              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>Thí sinh: <strong>{currentUser.fullName}</strong> ({currentUser.sbd})</p>
+              <h1 style={{ margin: 0, fontSize: '20px', color: '#0f172a' }}>
+                Kết Quả Bài Thi — Đề số {examNumber} (Tổng: {resultData.totalScore}/100)
+              </h1>
+              <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#64748b' }}>
+                Thí sinh: <strong>{currentUser.fullName}</strong> ({currentUser.sbd})
+              </p>
             </div>
             <button
               type="button"
@@ -1475,12 +1517,12 @@ export default function FobiB1ExamPage() {
             </button>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             {cards.map((c) => (
               <div key={c.label} style={{ backgroundColor: '#ffffff', borderRadius: '10px', padding: '20px', borderTop: `4px solid ${c.color}`, boxShadow: '0 2px 6px rgba(0,0,0,0.05)' }}>
                 <div style={{ fontSize: '12px', fontWeight: 700, color: '#64748b' }}>{c.label}</div>
-                <div style={{ fontSize: '28px', fontWeight: 800, color: c.color, margin: '8px 0 4px 0' }}>{c.score}/10</div>
-                <div style={{ fontSize: '12px', color: '#475569' }}>{c.sub}</div>
+                <div style={{ fontSize: '28px', fontWeight: 800, color: c.color, margin: '8px 0 6px 0' }}>{c.score}</div>
+                <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>{c.sub}</div>
               </div>
             ))}
           </div>
@@ -1532,7 +1574,7 @@ export default function FobiB1ExamPage() {
             </button>
           ) : currentSkill === 'writing' && currentPart === 2 ? null : currentSkill === 'writing' && currentPart === 1 ? (
             <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
-              ĐÃ ĐIỀN: <strong>{w1Stats.answered}/{w1Stats.total}</strong> CÂU
+              ĐÃ LÀM: <strong>{w1Stats.answered}/{w1Stats.total}</strong> CÂU
             </span>
           ) : (
             <span style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>
@@ -1623,9 +1665,6 @@ export default function FobiB1ExamPage() {
                           const selected = answers[q.id] || '';
                           return (
                             <div key={q.id} style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
-                              <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '8px' }}>
-                                {q.number}. {q.text}
-                              </div>
                               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                                 {q.textOptions.map((opt) => {
                                   const active = selected === opt.key;
@@ -1784,22 +1823,33 @@ export default function FobiB1ExamPage() {
         })()}
 
         {currentSkill === 'writing' && currentPart === 1 && (
-          <div style={{ maxWidth: '840px', margin: '0 auto', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <h2 style={{ margin: 0, fontSize: '16px', color: '#1e40af' }}>{EXAM_DATA.writing.parts[1].title}</h2>
-            <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{EXAM_DATA.writing.parts[1].instruction}</p>
+          <div style={{ maxWidth: '900px', margin: '0 auto', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div>
+              <h2 style={{ margin: '0 0 4px 0', fontSize: '16px', color: '#1e40af' }}>{EXAM_DATA.writing.parts[1].title}</h2>
+              <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>{EXAM_DATA.writing.parts[1].instruction}</p>
+            </div>
             {EXAM_DATA.writing.parts[1].items.map((item) => (
-              <div key={item.id} style={{ padding: '14px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontSize: '14px', fontWeight: 600, color: '#0f172a' }}>{item.first}</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#1e293b' }}>
-                  <span>→ {item.prefix}</span>
-                  <input
-                    type="text"
-                    value={answers[item.id] || ''}
-                    onChange={(e) => setAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                    style={{ border: 'none', borderBottom: '2px solid #94a3b8', backgroundColor: '#ffffff', padding: '4px 10px', fontSize: '14px', outline: 'none', flex: '1 1 200px', maxWidth: '340px' }}
-                  />
-                  <span>{item.suffix}</span>
-                </div>
+              <div key={item.id} style={{ paddingBottom: '14px', borderBottom: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <div style={{ fontSize: '14px', fontWeight: 500, color: '#1e293b' }}>{item.first}</div>
+                <div style={{ fontSize: '14px', color: '#334155' }}>{item.starterLine}</div>
+                <div style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, marginTop: '2px' }}>Answer</div>
+                <input
+                  type="text"
+                  value={answers[item.id] || ''}
+                  onChange={(e) => setAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                  style={{
+                    width: '100%',
+                    maxWidth: '540px',
+                    border: '1px solid #cbd5e1',
+                    borderRadius: '3px',
+                    backgroundColor: '#ffffff',
+                    padding: '8px 12px',
+                    fontSize: '14px',
+                    color: '#0f172a',
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
               </div>
             ))}
           </div>
