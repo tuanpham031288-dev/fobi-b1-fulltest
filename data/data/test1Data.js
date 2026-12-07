@@ -9,86 +9,58 @@ export const TEST1_DATA = {
         {
           id: 1,
           question: 'Which coat did the girl buy?',
+          img: '/images/q1.png',
           correct: 'B',
-          options: [
-            { key: 'A', img: '/images/q1a.png', caption: 'Long belted coat with large buttons' },
-            { key: 'B', img: '/images/q1b.png', caption: 'Short belted coat with small buttons & fur collar' },
-            { key: 'C', img: '/images/q1c.png', caption: 'Short coat with fur collar, no belt' }
-          ],
-          explanation: 'The girl bought a coat with a belt, but unlike the long coat she tried on earlier (which had very big buttons), the new one is not a long coat, has much smaller buttons, and features a fur collar.',
-          script: 'Girl: I bought a nice coat yesterday... The new one’s got a belt, but it’s not a long coat like the other, and the buttons are much smaller. It has a fur collar, too, to keep my neck warm in the winter.'
+          explanation: 'The girl bought a coat with a belt, shorter than the first one, with much smaller buttons and a fur collar.',
+          script: 'Girl: I bought a nice coat yesterday... The new one’s got a belt, but it’s not a long coat like the other, and the buttons are much smaller. It has a fur collar, too...'
         },
         {
           id: 2,
           question: 'Which musical instrument would the boy prefer to learn?',
+          img: '/images/q2.png',
           correct: 'C',
-          options: [
-            { key: 'A', img: '/images/q2a.png', caption: 'Grand Piano' },
-            { key: 'B', img: '/images/q2b.png', caption: 'Drum Kit' },
-            { key: 'C', img: '/images/q2c.png', caption: 'Acoustic Guitar' }
-          ],
-          explanation: 'The boy already plays the piano well and decides against drums because his parents wouldn’t be pleased if he practiced at home. He chooses the guitar instead.',
+          explanation: 'The boy already plays the piano and decides against drums because his parents wouldn’t be pleased. He chooses the guitar.',
           script: 'Boy: My parents wouldn’t be pleased if I practised at home though. I think the guitar would make a better option, so I’m going for that.'
         },
         {
           id: 3,
           question: 'What does the girl miss about her old apartment?',
+          img: '/images/q3.png',
           correct: 'B',
-          options: [
-            { key: 'A', img: '/images/q3a.png', caption: 'A big fireplace in the living room' },
-            { key: 'B', img: '/images/q3b.png', caption: 'Balcony view looking down at the street' },
-            { key: 'C', img: '/images/q3c.png', caption: 'A large bedroom with a study desk' }
-          ],
-          explanation: 'She says "The view’s not so good now though" and misses being able to sit outside with a drink and look down at the street below.',
-          script: 'Girl: The view’s not so good now though. We’re not so high up, and you can only see it through the windows. It was so nice to be able to sit outside with a drink and look down at what was going on in the street below.'
+          explanation: 'She misses the balcony view where she could sit outside with a drink and look down at the street below.',
+          script: 'Girl: The view’s not so good now though... It was so nice to be able to sit outside with a drink and look down at what was going on in the street below.'
         },
         {
           id: 4,
           question: 'Which sport does the boy not do anymore?',
+          img: '/images/q4.png',
           correct: 'A',
-          options: [
-            { key: 'A', img: '/images/q4a.png', caption: 'Basketball' },
-            { key: 'B', img: '/images/q4b.png', caption: 'Field Hockey' },
-            { key: 'C', img: '/images/q4c.png', caption: 'Table Tennis' }
-          ],
-          explanation: 'When asked if he had a basketball match today, the boy replies, "I’ve given that up actually" because he joined the table tennis club and still plays school hockey.',
-          script: 'Girl: I’m not surprised if you’ve had a basketball match today like you usually do on Saturdays. Boy: I’ve given that up actually. I joined the table tennis club a few weeks ago...'
+          explanation: 'The boy says he has given up basketball because he joined a table tennis club and still plays school hockey.',
+          script: 'Girl: I’m not surprised if you’ve had a basketball match today... Boy: I’ve given that up actually.'
         },
         {
           id: 5,
           question: 'Who has won the school poetry competition?',
+          img: '/images/q5.png',
           correct: 'C',
-          options: [
-            { key: 'A', img: '/images/q5a.png', caption: 'Long-haired boy in shirt and tie' },
-            { key: 'B', img: '/images/q5b.png', caption: 'Boy in sweatshirt and jeans' },
-            { key: 'C', img: '/images/q5c.png', caption: 'Short dark-haired boy in shirt and tie' }
-          ],
-          explanation: 'Richard Ellis is identified as the boy with short dark hair who always wears a shirt and tie to school.',
-          script: 'Boy: Oh, is he the one with short dark hair who always wears a shirt and tie for school, even though he doesn’t need to? Girl: I’ve never seen him wear anything else.'
+          explanation: 'Richard Ellis is the boy with short dark hair who always wears a shirt and tie to school.',
+          script: 'Boy: Oh, is he the one with short dark hair who always wears a shirt and tie for school, even though he doesn’t need to?'
         },
         {
           id: 6,
           question: 'Which programme is on TV next?',
+          img: '/images/q6.png',
           correct: 'B',
-          options: [
-            { key: 'A', img: '/images/q6a.png', caption: 'Wildlife documentary on giraffes' },
-            { key: 'B', img: '/images/q6b.png', caption: 'Larry Lane’s chat show' },
-            { key: 'C', img: '/images/q6c.png', caption: 'Classical music concert' }
-          ],
           explanation: 'The nature documentary comes up just after Larry Lane brings us his chat show in a minute or two.',
-          script: 'Announcer: A new series of nature documentaries starts tonight... That’s coming up just after Larry Lane brings us his chat show in a minute or two.'
+          script: 'Announcer: That’s coming up just after Larry Lane brings us his chat show in a minute or two.'
         },
         {
           id: 7,
           question: 'What present is the girl going to buy for her mum’s birthday?',
+          img: '/images/q7.png',
           correct: 'C',
-          options: [
-            { key: 'A', img: '/images/q7a.png', caption: 'A bouquet of flowers' },
-            { key: 'B', img: '/images/q7b.png', caption: 'A pearl necklace' },
-            { key: 'C', img: '/images/q7c.png', caption: 'A novel / book' }
-          ],
-          explanation: 'Dad already bought a necklace, and the boy will buy flowers. Since the girl’s dance class is near the bookshop, she will buy the book.',
-          script: 'Boy: There’s that book she wants that she was telling us about yesterday... Girl: My dance class is near the bookshop, so it’ll be easy for me to call in there.'
+          explanation: 'Dad already bought a necklace, and the boy will buy flowers. The girl will call in at the bookshop to buy the book.',
+          script: 'Girl: My dance class is near the bookshop, so it’ll be easy for me to call in there.'
         }
       ]
     },
