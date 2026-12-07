@@ -66,31 +66,133 @@ const EXAM_DATA = {
         title: 'LISTENING PART 1 (Questions 1 - 7)',
         instruction:
           'There are seven questions in this part. For each question, there are three pictures and a short recording. Choose the correct picture A, B or C.',
+        script: `1. Which coat did the girl buy?
+Girl: I bought a nice coat yesterday.
+Boy: That one you tried on the other day? The long one with a nice belt?
+Girl: I wasn't sure about the buttons on that one. They were very big and looked a bit strange. The new one's got a belt, but it's not a long coat like the other, and the buttons are much smaller. It has a fur collar, too, to keep my neck warm in the winter.
+Boy: Don't worry, it's not real fur. That other coat just had a collar like a jacket.
+
+2. Which musical instrument would the boy prefer to learn?
+Girl: I'm thinking of starting drum lessons.
+Boy: Really? I thought you wanted to learn the piano like me.
+Girl: I do, but I think it'll be too difficult.
+Boy: It takes time to become good at any musical instrument. But I found it fairly easy, and now I'm pretty good at it. It's time to have lessons on something else.
+Girl: You could come to drum lessons with me!
+Boy: My parents wouldn't be pleased if I practised at home though. I think the guitar would make a better option, so I'm going for that.
+
+3. What does the girl miss about her old apartment?
+Boy: How's your new apartment?
+Girl: Fine, I've got no complaints about my new bedroom. The one I had before was tiny. The view's not so good now though. We're not so high up, and you can only see it through the windows. It was so nice to be able to sit outside with a drink and look down at what was going on in the street below. There was no big fire in the living room at the old place though, so where we are now is much warmer.
+
+4. Which sport does the boy not do anymore?
+Boy: Ooh, I'm real tired.
+Girl: I'm not surprised if you've had a basketball match today like you usually do on Saturdays.
+Boy: I've given that up actually. I joined the table tennis club a few weeks ago, which I love, and I couldn't carry on doing both. I just don't have time.
+Girl: That's a shame. You were pretty good.
+Boy: Maybe, but don't forget that I'm a member of the school hockey team too, so I have practice and matches with them every week as well. Although I missed the last game due to illness.
+
+5. Who has won the school poetry competition?
+Girl: Richard Ellis has won the school poetry competition.
+Boy: Who?
+Girl: Richard Ellis, you know, in Mrs Greenwood's class.
+Boy: Oh, is he the one with short dark hair who always wears a shirt and tie for school, even though he doesn't need to?
+Girl: I've never seen him wear anything else. I don't know why he doesn't just wear a sweatshirt and jeans like us. His hair's a bit like mine though, it comes right down to his shoulders.
+Boy: I know who you mean, and it's quite light actually.
+Girl: That's him.
+
+6. Which programme is on TV next?
+Announcer: There's a great evening's entertainment to look forward to. A new series of nature documentaries starts tonight, and the first programme is all about a year in the life of a family of giraffes. That's coming up just after Larry Lane brings us his chat show in a minute or two. His guests tonight include the actor Vincent Malbury, and explorer Katerina Lindstrom. Immediately after the news, there's a concert of classical music to enjoy, brought to you live from the National Theatre.
+
+7. What present is the girl going to buy for her mum's birthday?
+Girl: We need to decide what to buy Mum for her birthday.
+Boy: I thought you'd got her a necklace.
+Girl: I saw a lovely one in the jeweller's, and was going to get that, but then Dad said he'd already bought one for her.
+Boy: There's that book she wants that she was telling us about yesterday. One of us could get that, and the other could get her some flowers. She always loves those.
+Girl: My dance class is near the bookshop, so it'll be easy for me to call in there.
+Boy: Okay.`,
         questions: [
-          { id: 'L1_Q1', number: 1, text: 'What does the girl like about her town?', answer: 'B', options: ['A', 'B', 'C'] },
-          { id: 'L1_Q2', number: 2, text: 'What would the girl like to buy?', answer: 'C', options: ['A', 'B', 'C'] },
-          { id: 'L1_Q3', number: 3, text: 'What will the weather be like at the weekend?', answer: 'B', options: ['A', 'B', 'C'] },
-          { id: 'L1_Q4', number: 4, text: 'What did the boy dislike about the hotel room?', answer: 'B', options: ['A', 'B', 'C'] },
-          { id: 'L1_Q5', number: 5, text: "Who came to talk to the girl's class at school?", answer: 'C', options: ['A', 'B', 'C'] },
-          { id: 'L1_Q6', number: 6, text: 'Which drink did the boy and girl have?', answer: 'A', options: ['A', 'B', 'C'] },
-          { id: 'L1_Q7', number: 7, text: 'Which birthday present will the girl buy?', answer: 'C', options: ['A', 'B', 'C'] },
+          {
+            id: 'L1_Q1',
+            number: 1,
+            text: 'Which coat did the girl buy?',
+            answer: 'B',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình B (Áo khoác ngắn có thắt lưng, cúc nhỏ và cổ lông): Cô gái không mua chiếc áo dáng dài cúc to (A) mà chọn chiếc áo ngắn hơn, có thắt lưng, cúc nhỏ hơn và có cổ lông giữ ấm cổ ("not a long coat like the other, and the buttons are much smaller. It has a fur collar").',
+          },
+          {
+            id: 'L1_Q2',
+            number: 2,
+            text: 'Which musical instrument would the boy prefer to learn?',
+            answer: 'C',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình C (Đàn guitar): Bạn nam đã chơi piano giỏi (A) và từ chối học trống (B) vì bố mẹ không thích tiếng ồn ở nhà, nên chọn học guitar ("I think the guitar would make a better option, so I\'m going for that").',
+          },
+          {
+            id: 'L1_Q3',
+            number: 3,
+            text: 'What does the girl miss about her old apartment?',
+            answer: 'B',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình B (Ban công nhìn xuống phố): Căn hộ mới ấm áp nhờ lò sưởi (A) và phòng ngủ rộng hơn (C), nhưng cô gái nhớ ban công căn hộ cũ nơi có thể ngồi uống nước nhìn xuống đường phố ("sit outside with a drink and look down at what was going on in the street below").',
+          },
+          {
+            id: 'L1_Q4',
+            number: 4,
+            text: 'Which sport does the boy not do anymore?',
+            answer: 'A',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình A (Bóng rổ): Khi bạn nữ hỏi hôm nay có đấu bóng rổ không, bạn nam đáp đã bỏ môn đó ("I\'ve given that up actually") vì mới tham gia CLB bóng bàn (C) và vẫn chơi khúc côn cầu (B).',
+          },
+          {
+            id: 'L1_Q5',
+            number: 5,
+            text: 'Who has won the school poetry competition?',
+            answer: 'A',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình A (Bạn nam tóc dài ngang vai, mặc áo sơ mi và đeo cà vạt): Người thắng giải là Richard Ellis — luôn mặc sơ mi & cà vạt đi học (loại B mặc áo nỉ quần jeans) và có mái tóc dài ngang vai (loại C tóc ngắn).',
+          },
+          {
+            id: 'L1_Q6',
+            number: 6,
+            text: 'Which programme is on TV next?',
+            answer: 'B',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình B (Chương trình trò chuyện - chat show): Phim tài liệu về hươu cao cổ (A) sẽ chiếu ngay sau chương trình trò chuyện của Larry Lane sắp lên sóng trong 1–2 phút tới ("coming up just after Larry Lane brings us his chat show in a minute or two").',
+          },
+          {
+            id: 'L1_Q7',
+            number: 7,
+            text: "What present is the girl going to buy for her mum's birthday?",
+            answer: 'C',
+            options: ['A', 'B', 'C'],
+            explanation:
+              'Hình C (Quyển sách): Bố đã mua vòng cổ (B), bạn nam sẽ mua hoa (A), còn bạn nữ tiện đường đi học nhảy qua hiệu sách nên sẽ mua quyển sách mẹ thích ("My dance class is near the bookshop, so it\'ll be easy for me to call in there").',
+          },
         ],
       },
       2: {
         title: 'LISTENING PART 2 (Questions 8 - 13)',
         instruction:
           'You will listen to a news report about two environmental projects. For each question, choose the correct answer.',
+        script: `Today we're looking at the world's deserts. Nearly 30% of the world's land is desert. While the ice in cold deserts, such as the Arctic and Antarctica, is melting, hot deserts like the Gobi Desert and the Sahara are actually getting bigger every year. Fortunately, some countries are working hard to stop this. One famous example is the Great Green Wall in China. This huge tree-planting project was started in 1978 in order to stop the Gobi Desert from growing toward the cities of northern China. Today, the forest wall has around 66 billion trees, and by 2050, it is expected to have 100 billion trees. Inspired by China, a similar project is happening around the Sahara Desert. Twenty African countries are working together to build a giant wall of trees across the continent to stop the desert from destroying people's homes and farms. When finished, this green forest belt will be about 15 kilometres wide and an amazing 7,775 kilometres long.`,
         questions: [
           {
             id: 'L2_Q8',
             number: 8,
             text: "What percentage of the Earth's land is desert?",
-            answer: 'A',
+            answer: 'C',
             textOptions: [
               { key: 'A', text: 'Nearly 33%.' },
               { key: 'B', text: 'Nearly 13%.' },
               { key: 'C', text: 'Nearly 30%.' },
             ],
+            explanation: 'Gần 30% diện tích đất liền trên Trái Đất là sa mạc ("Nearly 30% of the world\'s land is desert").',
           },
           {
             id: 'L2_Q9',
@@ -102,6 +204,7 @@ const EXAM_DATA = {
               { key: 'B', text: 'To prevent floods in the cities' },
               { key: 'C', text: 'To stop the desert growing towards the cities' },
             ],
+            explanation: 'Ngăn chặn sa mạc Gobi mở rộng tiến về phía các thành phố miền Bắc Trung Quốc ("stop the Gobi Desert from growing toward the cities of northern China").',
           },
           {
             id: 'L2_Q10',
@@ -111,8 +214,9 @@ const EXAM_DATA = {
             textOptions: [
               { key: 'A', text: '45 billion.' },
               { key: 'B', text: '66 billion.' },
-              { key: 'C', text: '56 billion.' },
+              { key: 'C', text: '100 billion.' },
             ],
+            explanation: 'Hiện tại bức tường rừng này có khoảng 66 tỷ cây xanh ("Today, the forest wall has around 66 billion trees"; 100 tỷ là mục tiêu đến năm 2050).',
           },
           {
             id: 'L2_Q11',
@@ -124,17 +228,19 @@ const EXAM_DATA = {
               { key: 'B', text: '22' },
               { key: 'C', text: '20' },
             ],
+            explanation: 'Có 20 quốc gia châu Phi cùng tham gia dự án ("Twenty African countries are working together").',
           },
           {
             id: 'L2_Q12',
             number: 12,
-            text: 'What will the new forest stop the desert?',
-            answer: 'C',
+            text: 'What will the new forest stop the desert doing?',
+            answer: 'B',
             textOptions: [
               { key: 'A', text: 'Degrading land' },
               { key: 'B', text: 'Destroying homes and farms' },
               { key: 'C', text: 'From spreading' },
             ],
+            explanation: 'Cánh rừng mới sẽ ngăn sa mạc phá hủy nhà cửa và trang trại ("to stop the desert from destroying people\'s homes and farms").',
           },
           {
             id: 'L2_Q13',
@@ -146,93 +252,110 @@ const EXAM_DATA = {
               { key: 'B', text: 'About 15km wide and 7715 km long' },
               { key: 'C', text: 'About 50km wide and 7715 km long' },
             ],
+            explanation: 'Dải rừng rộng khoảng 15 km và dài 7.775 km ("about 15 kilometres wide and an amazing 7,775 kilometres long").',
           },
         ],
       },
       3: {
         title: 'LISTENING PART 3 (Questions 14 - 20)',
         instruction:
-          'You will hear a part of a training session for new sales assistants. Choose the correct answer.',
-        noteCardTitle: 'NEW SALES ASSISTANTS — TRAINING NOTES',
+          'You will hear a part of training session for people who are going to work as sale assistants in a large shop. For each question, choose the correct answer.',
+        script: `Morning everyone! Thanks for attending this training session at our new department store. My name's Mandy Hickets, that's H-I-C-K-E-T-S, and I'm your training manager. I'll tell you a bit about how the store's organised. The top floor's where the stockroom is. That's where everything's kept before it goes out onto the shelves. The first floor's mainly clothing, and the ground floor, where you'll work, is where we sell things like makeup and electrical items.
+Most of you are part-time staff, which means you'll work from Monday to Saturday, either in the mornings or the afternoons. Your rest day is Thursday. I know that some of you live out of town. There's a regular train service, as I'm sure you already know, but we also operate a bus service for those nearby. There's no charge for this. I believe you've already ordered your uniforms and you'll be able to collect those at the end of today's session. When you arrive on your first day, please go to the office, where you'll pick up your ID card. Let's get on with the training. If you drive to work, you can use the staff car park, though there is a small weekly fee for this. Finally, as a member of staff, you'll receive a 20% discount on most items in the store. However, please note that this cannot be used to buy things on sale.`,
+        noteCardTitle: 'TRAINING SESSION FOR NEW SALES ASSISTANTS',
         noteCardLines: [
-          '• Training Manager: Mandy (14) .......................',
-          '• Working location: (15) ....................... floor',
-          '• Part-time rest day: every (16) .......................',
-          '• Free town transport: store (17) ....................... service',
-          '• Car parking fee: (18) ....................... payment',
-          '• Staff discount: (19) .......................% off',
-          '• Discount exception: cannot be used to (20) .......................',
+          '• The training manager is called Mandy (14) .................. .',
+          '• New assistants will work on the (15) .................. floor.',
+          '• Part-time workers have a rest day on (16) .................. every week.',
+          "• Workers who live in the town can use the store's (17) .................. service for free,",
+          '• but they have to pay a (18) .................. fee for car parking.',
+          '• Each staff will get a discount which is (19) .................. %',
+          '• cannot be used to (20) ..................',
         ],
         questions: [
           {
             id: 'L3_Q14',
             number: 14,
-            answer: 'C',
+            text: 'The training manager is called Mandy (14) ...',
+            answer: 'B',
             textOptions: [
               { key: 'A', text: 'Heckets' },
               { key: 'B', text: 'Hickets' },
               { key: 'C', text: 'Hickers' },
             ],
+            explanation: 'Người quản lý đánh vần tên mình là H-I-C-K-E-T-S ("My name\'s Mandy Hickets, that\'s H-I-C-K-E-T-S").',
           },
           {
             id: 'L3_Q15',
             number: 15,
+            text: 'New assistants will work on the (15) ... floor.',
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'First' },
               { key: 'B', text: 'Ground' },
               { key: 'C', text: 'Top' },
             ],
+            explanation: 'Nhân viên mới sẽ làm việc ở tầng trệt ("and the ground floor, where you\'ll work").',
           },
           {
             id: 'L3_Q16',
             number: 16,
+            text: 'Part-time workers have a rest day on (16) ... every week.',
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'Tuesday' },
               { key: 'B', text: 'Thursday' },
               { key: 'C', text: 'Friday' },
             ],
+            explanation: 'Ngày nghỉ cố định hàng tuần là thứ Năm ("Your rest day is Thursday").',
           },
           {
             id: 'L3_Q17',
             number: 17,
+            text: "Workers who live in the town can use the store's (17) ... service for free.",
             answer: 'B',
             textOptions: [
               { key: 'A', text: 'Train' },
               { key: 'B', text: 'Bus' },
               { key: 'C', text: 'Car park' },
             ],
+            explanation: 'Cửa hàng có dịch vụ xe buýt miễn phí cho người ở gần ("we also operate a bus service for those nearby. There\'s no charge for this").',
           },
           {
             id: 'L3_Q18',
             number: 18,
-            answer: 'B',
+            text: 'They have to pay a (18) ... fee for car parking.',
+            answer: 'C',
             textOptions: [
               { key: 'A', text: 'Daily' },
               { key: 'B', text: 'Monthly' },
               { key: 'C', text: 'Weekly' },
             ],
+            explanation: 'Nhân viên đi ô tô phải trả một khoản phí gửi xe hàng tuần ("there is a small weekly fee for this").',
           },
           {
             id: 'L3_Q19',
             number: 19,
+            text: 'Each staff will get a discount which is (19) ...%',
             answer: 'C',
             textOptions: [
               { key: 'A', text: '25%' },
               { key: 'B', text: '30%' },
               { key: 'C', text: '20%' },
             ],
+            explanation: 'Mức giảm giá dành cho nhân viên cửa hàng là 20% ("you\'ll receive a 20% discount on most items").',
           },
           {
             id: 'L3_Q20',
             number: 20,
+            text: 'The discount cannot be used to (20) ...',
             answer: 'C',
             textOptions: [
               { key: 'A', text: 'Buy food' },
               { key: 'B', text: 'Have hair cut' },
               { key: 'C', text: 'Buy things on sale' },
             ],
+            explanation: 'Thẻ giảm giá nhân viên không áp dụng cho các mặt hàng đang giảm giá ("this cannot be used to buy things on sale").',
           },
         ],
       },
@@ -256,6 +379,8 @@ const EXAM_DATA = {
               { key: 'B', text: 'Only staff can use this lift for emergency reasons.' },
               { key: 'C', text: 'You may use this lift if there is an emergency.' },
             ],
+            explanation:
+              'Biển báo ghi "This lift is to be used for emergency purposes only" (Thang máy này chỉ được sử dụng cho mục đích khẩn cấp), đồng nghĩa với việc khách hàng được phép dùng nếu có tình huống khẩn cấp.',
           },
           {
             id: 'R1_Q2',
@@ -269,6 +394,8 @@ const EXAM_DATA = {
               { key: 'B', text: 'John is going to give Sarah a book today.' },
               { key: 'C', text: 'Lily needs the English book this afternoon.' },
             ],
+            explanation:
+              'Lily đã mượn cuốn sách tiếng Anh từ thư viện giúp Sarah nhưng chiều nay Lily không đi học nên đã đưa sách cho John ("I\'m not going to be in our lesson this afternoon, so I\'ve given it to John") để John đưa lại cho Sarah.',
           },
           {
             id: 'R1_Q3',
@@ -282,6 +409,8 @@ const EXAM_DATA = {
               { key: 'B', text: 'Sam wants to change the time of band practice.' },
               { key: 'C', text: 'Sam is going to be late for band practice.' },
             ],
+            explanation:
+              'Sam nhắn phải đến 7 giờ mới tới buổi tập nhạc được và bảo cả nhóm cứ bắt đầu trước không cần đợi ("Sorry, I can\'t make it to band practice until 7. Go ahead and start without me").',
           },
           {
             id: 'R1_Q4',
@@ -294,6 +423,8 @@ const EXAM_DATA = {
               { key: 'B', text: 'Cyclists must cross the road on foot.' },
               { key: 'C', text: 'Cyclists should put their bikes at the pedestrian crossing.' },
             ],
+            explanation:
+              'Biển báo yêu cầu người đi xe đạp xuống xe ("Please step off your bikes") và đi qua lối dành cho người đi bộ ("Use the pedestrian crossing"), tức là phải dắt bộ qua đường.',
           },
           {
             id: 'R1_Q5',
@@ -306,17 +437,21 @@ const EXAM_DATA = {
               { key: 'B', text: 'Someone has left a bag with a wallet and some photos in a shop.' },
               { key: 'C', text: 'The owner of a lost bag has left their contact number in a shop.' },
             ],
+            explanation:
+              'Thông báo ghi "Bag containing wallet and photos found in shop" (Tìm thấy một chiếc túi bên trong có ví và ảnh tại cửa hàng), nghĩa là có khách hàng đã bỏ quên chiếc túi này ở cửa hàng.',
           },
         ],
       },
       2: {
         title: 'READING PART 2 (Questions 6 - 10)',
-        instruction: 'Read the text below and choose A, B, C or D.',
-        passage: `Most people think that nature is good for us; it is good for our bodies and good for our brains. However, humans are spending more time inside and less time outside. For example, the number of visitors to Canada's national parks is getting lower every year, and in the USA only 10% of teenagers spend time outside every day.
+        instruction: 'Read the text below. For each question, mark the correct letter A, B, C or D on your answer sheet.',
+        passage: `How do you feel about nature? After spending hours indoors, do you often like going outside for a walk? Or if you work for hours at your office desk, do you feel better when you take a break and visit your local park? Most people think that nature is good for us; it is good for our bodies and good for our brains. However, humans are spending more time inside and less time outside. For example, the number of visitors to Canada's national parks is getting lower every year. And in countries such as the USA, only 10% of teenagers spend time outside every day. Many doctors feel that this is a problem in the twenty - century, and that is making our physical health worse.
 
-Doctors studying nature and health find that spending time with nature helps people relax and improves well-being. In Toronto, researchers studied about 31,000 people living in cities and found healthier people lived near parks.
+As a result, some doctors are studying the connection between nature and health: one example of this is the work Dr Matilda van den Bosch in Sweden. The doctor gave people a maths test. During their test, their heart rate was faster. After the test, one group of people sat in a 3D-virtual-reality room for fifteen minutes with pictures and sounds of nature. Their heart rates were slower than people in the other group.
 
-Many cities now bring nature into daily life, such as Dubai planning a shopping mall with a large garden, Switzerland running "forest schools", and South Korea creating new forests near cities.`,
+The virtual contact with nature helped them feel more relaxed. Another good example of how nature is good for health comes from Canada. In Toronto, researchers studied about 31,000 people living in cities. Overall, they found that healthier people lived near parks.
+
+Because of studies like these, some countries and cities want nature to be part of people's everyday life. In Dubai, for example, there are plans for a new shopping mall with a large garden so shoppers can relax outside with trees, plants and water. In some countries, such as Switzerland, "forest schools" are popular, schoolchildren study their subjects in the forests and do lots of exercise outside. And South Korea is another good example: it has new forests near its cities and around 13 million people visit these forests every year. So, after building cities so long, it's now time to start rebuilding nature.`,
         questions: [
           {
             id: 'R2_Q6',
@@ -329,6 +464,8 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
               { key: 'C', text: 'How much time we spend outdoors.' },
               { key: 'D', text: 'Studies by doctors.' },
             ],
+            explanation:
+              'Toàn bài nêu thực trạng con người ngày càng ít ra ngoài trời và các giải pháp đưa thiên nhiên vào không gian đô thị hiện đại (trung tâm thương mại có vườn lớn ở Dubai, trường học trong rừng ở Thụy Sĩ, rừng gần thành phố ở Hàn Quốc).',
           },
           {
             id: 'R2_Q7',
@@ -341,11 +478,13 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
               { key: 'C', text: 'People are spending less time with their family.' },
               { key: 'D', text: 'People are spending more time using social media.' },
             ],
+            explanation:
+              'Đoạn 1 nêu rõ: "However, humans are spending more time inside and less time outside." (Con người đang dành nhiều thời gian ở trong nhà hơn và ít thời gian ở ngoài trời hơn).',
           },
           {
             id: 'R2_Q8',
             number: 8,
-            text: 'What do doctors say about the connection between health and nature?',
+            text: 'As for some doctors, what is the connection between health and nature?',
             answer: 'A',
             textOptions: [
               { key: 'A', text: 'Nature makes people more relaxed and healthier.' },
@@ -353,6 +492,8 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
               { key: 'C', text: "Nature makes people's heart rate faster." },
               { key: 'D', text: 'Nature helps people more concentrated.' },
             ],
+            explanation:
+              'Đoạn 2 dẫn chứng thí nghiệm của Tiến sĩ Matilda van den Bosch cho thấy tiếp xúc với thiên nhiên giúp nhịp tim chậm lại, thư giãn hơn ("helped them feel more relaxed") và nghiên cứu ở Toronto cho thấy người sống gần công viên khỏe mạnh hơn.',
           },
           {
             id: 'R2_Q9',
@@ -365,6 +506,8 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
               { key: 'C', text: 'In communities with many trees.' },
               { key: 'D', text: 'In cities.' },
             ],
+            explanation:
+              'Thông tin cuối đoạn 2: "In Toronto, researchers studied about 31,000 people living in cities. Overall, they found that healthier people lived near parks."',
           },
           {
             id: 'R2_Q10',
@@ -377,98 +520,237 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
               { key: 'C', text: 'A forest school for children.' },
               { key: 'D', text: 'A new shopping centre with an outdoor gym.' },
             ],
+            explanation:
+              'Đoạn 3 nêu kế hoạch ở Dubai: "there are plans for a new shopping mall with a large garden so shoppers can relax outside with trees, plants and water."',
           },
         ],
       },
       3: {
         title: 'READING PART 3 (Questions 11 - 20)',
-        instruction: 'Choose the correct word A, B, C or D for each numbered gap (11 - 20).',
+        instruction: 'Read the text below, choose the correct word for each space. For each question, mark the correct letter A, B, C or D on your answer sheet.',
         passageTitle: 'SAVED BY DOLPHIN',
-        passage: `I live near the beach in California, (11)......... I try to get out on the waves every day. Two months ago, a great white shark (12)......... suddenly while I was surfing. It tore a chunk out of my board, (13)...... I wasn't hurt that time. Then it pulled me (14)..... my surfboard. Bottlenose dolphins swam around me; (15)........ formed a circle to keep the shark away. I never believed such stories (16)..... it happened to me. They stayed close until I (17)..... to get back on my board and reach shore, where I was (18)...... to hospital. Six weeks (19)......... I was back surfing. I'll always be grateful to the dolphins because they saved (20)......... life.`,
+        passage: `I've always loved the sea, and I started surfing when I was five years old. I live near the beach in California, (11).......... I try to get out on the waves every day.
+
+Two months ago, I went surfing alone. It was a warm, windy day with some good waves. I was resting on my board and watching a group of bottlenose dolphins playing in the surf a short distance away, when suddenly a great white shark (12)....... It was huge, but it moved so fast that I didn't see it coming.
+
+The shark tried to bite me, but it couldn't get its teeth around me and the board. It tore a big chunk out of the board, (13)...... I wasn't hurt that time. Then the shark came at me again. This time, it bit my leg and pulled me (14).....my surfboard. I stayed calm even though I knew the next bite was probably seconds away. But the next bite never came. I looked up and saw the bottlenose dolphins swimming around me. (15)....... formed a circle around me and my surfboard, so the shark couldn't get near me. I was amazed. It was like something out of a film.
+
+I knew a lot of stories about dolphins helping humans, but I never really believed them (16)..... it happened to me. Dolphins are very intelligent and they knew what to do to help me stay safe. They stayed close to me until I (17)..... to get back on my board and catch a wave back to the shore, where I collapsed with relief. Someone who was at the beach called an ambulance, and I was (18)......to hospital.
+
+Six weeks (19)....... I was back on my surfboard. I won't give up my favourite activity. I'm not angry with the shark. I know I was in his home. An he was protecting (20)........ I'll always be grateful to the dolphins. They saved my life.`,
         questions: [
-          { id: 'R3_Q11', number: 11, text: 'Gap 11', answer: 'D', textOptions: [{ key: 'A', text: 'though' }, { key: 'B', text: 'even' }, { key: 'C', text: 'because' }, { key: 'D', text: 'so' }] },
-          { id: 'R3_Q12', number: 12, text: 'Gap 12', answer: 'B', textOptions: [{ key: 'A', text: 'was appearing' }, { key: 'B', text: 'appeared' }, { key: 'C', text: 'happened' }, { key: 'D', text: 'was happening' }] },
-          { id: 'R3_Q13', number: 13, text: 'Gap 13', answer: 'D', textOptions: [{ key: 'A', text: 'as' }, { key: 'B', text: 'however' }, { key: 'C', text: 'for' }, { key: 'D', text: 'but' }] },
-          { id: 'R3_Q14', number: 14, text: 'Gap 14', answer: 'B', textOptions: [{ key: 'A', text: 'over' }, { key: 'B', text: 'off' }, { key: 'C', text: 'along' }, { key: 'D', text: 'down' }] },
-          { id: 'R3_Q15', number: 15, text: 'Gap 15', answer: 'A', textOptions: [{ key: 'A', text: 'They' }, { key: 'B', text: 'It' }, { key: 'C', text: 'We' }, { key: 'D', text: 'Them' }] },
-          { id: 'R3_Q16', number: 16, text: 'Gap 16', answer: 'A', textOptions: [{ key: 'A', text: 'until' }, { key: 'B', text: 'since' }, { key: 'C', text: 'when' }, { key: 'D', text: 'for' }] },
-          { id: 'R3_Q17', number: 17, text: 'Gap 17', answer: 'D', textOptions: [{ key: 'A', text: 'succeeded' }, { key: 'B', text: 'could' }, { key: 'C', text: 'went' }, { key: 'D', text: 'managed' }] },
-          { id: 'R3_Q18', number: 18, text: 'Gap 18', answer: 'D', textOptions: [{ key: 'A', text: 'took' }, { key: 'B', text: 'drove' }, { key: 'C', text: 'drive' }, { key: 'D', text: 'taken' }] },
-          { id: 'R3_Q19', number: 19, text: 'Gap 19', answer: 'A', textOptions: [{ key: 'A', text: 'later' }, { key: 'B', text: 'before' }, { key: 'C', text: 'then' }, { key: 'D', text: 'after' }] },
-          { id: 'R3_Q20', number: 20, text: 'Gap 20', answer: 'C', textOptions: [{ key: 'A', text: 'them' }, { key: 'B', text: 'him' }, { key: 'C', text: 'my' }, { key: 'D', text: 'it' }] },
+          {
+            id: 'R3_Q11',
+            number: 11,
+            text: 'Gap 11',
+            answer: 'D',
+            textOptions: [{ key: 'A', text: 'though' }, { key: 'B', text: 'even' }, { key: 'C', text: 'because' }, { key: 'D', text: 'so' }],
+            explanation: 'Liên từ chỉ kết quả (vì vậy): Tôi sống gần bãi biển ở California, vì vậy tôi cố gắng ra lướt sóng mỗi ngày.',
+          },
+          {
+            id: 'R3_Q12',
+            number: 12,
+            text: 'Gap 12',
+            answer: 'B',
+            textOptions: [{ key: 'A', text: 'was appearing' }, { key: 'B', text: 'appeared' }, { key: 'C', text: 'happened' }, { key: 'D', text: 'was happening' }],
+            explanation: 'Hành động đang diễn ra ở quá khứ (was resting... and watching) thì một hành động khác bất ngờ xen vào (when suddenly...) chia ở thì quá khứ đơn: appeared (xuất hiện).',
+          },
+          {
+            id: 'R3_Q13',
+            number: 13,
+            text: 'Gap 13',
+            answer: 'D',
+            textOptions: [{ key: 'A', text: 'as' }, { key: 'B', text: 'however' }, { key: 'C', text: 'for' }, { key: 'D', text: 'but' }],
+            explanation: 'Liên từ chỉ sự đối lập (nhưng): Con cá mập cắn vỡ một mảng lớn của ván lướt sóng, nhưng lần đó tôi không bị thương.',
+          },
+          {
+            id: 'R3_Q14',
+            number: 14,
+            text: 'Gap 14',
+            answer: 'B',
+            textOptions: [{ key: 'A', text: 'over' }, { key: 'B', text: 'off' }, { key: 'C', text: 'along' }, { key: 'D', text: 'down' }],
+            explanation: 'Cụm động từ pull someone off something: kéo ai đó ngã văng ra khỏi bề mặt vật gì (kéo tôi văng khỏi tấm ván lướt sóng).',
+          },
+          {
+            id: 'R3_Q15',
+            number: 15,
+            text: 'Gap 15',
+            answer: 'A',
+            textOptions: [{ key: 'A', text: 'they' }, { key: 'B', text: 'it' }, { key: 'C', text: 'we' }, { key: 'D', text: 'them' }],
+            explanation: 'Đại từ nhân xưng làm chủ ngữ thay thế cho danh từ số nhiều the bottlenose dolphins ở câu trước.',
+          },
+          {
+            id: 'R3_Q16',
+            number: 16,
+            text: 'Gap 16',
+            answer: 'A',
+            textOptions: [{ key: 'A', text: 'until' }, { key: 'B', text: 'since' }, { key: 'C', text: 'when' }, { key: 'D', text: 'for' }],
+            explanation: 'Cấu trúc never/not ... until: chưa bao giờ thực sự tin cho đến khi chuyện đó xảy ra với chính mình.',
+          },
+          {
+            id: 'R3_Q17',
+            number: 17,
+            text: 'Gap 17',
+            answer: 'D',
+            textOptions: [{ key: 'A', text: 'succeeded' }, { key: 'B', text: 'could' }, { key: 'C', text: 'went' }, { key: 'D', text: 'managed' }],
+            explanation: 'Cấu trúc manage to V (xoay xở, cố gắng làm được việc gì khó khăn). Loại succeeded vì phải đi với giới từ in + V-ing; loại could vì không đi với to.',
+          },
+          {
+            id: 'R3_Q18',
+            number: 18,
+            text: 'Gap 18',
+            answer: 'D',
+            textOptions: [{ key: 'A', text: 'took' }, { key: 'B', text: 'drove' }, { key: 'C', text: 'drive' }, { key: 'D', text: 'taken' }],
+            explanation: 'Câu bị động ở thì quá khứ đơn (was + V3/ed): tôi được đưa tới bệnh viện (was taken to hospital).',
+          },
+          {
+            id: 'R3_Q19',
+            number: 19,
+            text: 'Gap 19',
+            answer: 'A',
+            textOptions: [{ key: 'A', text: 'later' }, { key: 'B', text: 'before' }, { key: 'C', text: 'then' }, { key: 'D', text: 'after' }],
+            explanation: 'Khoảng thời gian + later: sáu tuần sau đó (Six weeks later).',
+          },
+          {
+            id: 'R3_Q20',
+            number: 20,
+            text: 'Gap 20',
+            answer: 'D',
+            textOptions: [{ key: 'A', text: 'them' }, { key: 'B', text: 'him' }, { key: 'C', text: 'me' }, { key: 'D', text: 'it' }],
+            explanation: 'Đại từ tân ngữ thay thế cho danh từ số ít không đếm được his home (lãnh thổ/ngôi nhà của con cá mập) ở câu liền trước.',
+          },
         ],
       },
     },
   },
   writing: {
-    durationSec: 30 * 60,
+    durationSec: 25 * 60,
     parts: {
       1: {
         title: 'WRITING PART 1 (Questions 1 - 5)',
-        instruction: 'Rewrite the sentences so the second sentence has the same meaning.',
+        instruction:
+          'Rewrite the following sentences using the cue words so that the second sentence has the same meaning with the first one.',
         items: [
           {
             id: 'W1_Q1',
             number: 1,
             first: '1. Travelling by cars is safer than travelling by motorbike',
-            starterLine: 'Travelling by motorbike is ................................................ travelling by cars.',
+            starterLine: 'Travelling by motorbike is ………………………..……….. travelling by cars',
             sample: 'not as safe as',
+            acceptedAnswers: ['not as safe as', 'not so safe as', 'less safe than'],
+            fullAnswer: 'Travelling by motorbike is not as safe as / less safe than travelling by cars.',
+            grammarNote:
+              'Chủ điểm ngữ pháp: So sánh hơn (safer than) chuyển sang so sánh không bằng (not as/so + adj + as) hoặc so sánh kém hơn (less + adj + than).',
           },
           {
             id: 'W1_Q2',
             number: 2,
             first: '2. I started learning English when I was in Grade 3',
-            starterLine: 'I have ...................................................................................... Grade 3.',
+            starterLine: 'I have …………………………………………… Grade 3',
             sample: 'learnt English since I was in',
+            acceptedAnswers: [
+              'learnt english since i was in',
+              'learned english since i was in',
+              'been learning english since i was in',
+            ],
+            fullAnswer: 'I have learnt / learned / been learning English since I was in Grade 3.',
+            grammarNote:
+              'Chủ điểm ngữ pháp: Chuyển đổi từ thì Quá khứ đơn (started + V-ing + when...) sang thì Hiện tại hoàn thành (have/has + V3/ed + since...).',
           },
           {
             id: 'W1_Q3',
             number: 3,
             first: '3. They have a daughter. She is a doctor',
-            starterLine: 'They have ................................................................................ doctor.',
+            starterLine: 'They have ………………………………………….. doctor',
             sample: 'a daughter who is a',
+            acceptedAnswers: ['a daughter who is a', 'a daughter that is a'],
+            fullAnswer: 'They have a daughter who is a doctor.',
+            grammarNote:
+              'Chủ điểm ngữ pháp: Mệnh đề quan hệ xác định dùng đại từ quan hệ who thay thế cho danh từ chỉ người (a daughter).',
           },
           {
             id: 'W1_Q4',
             number: 4,
             first: '4. People use public transport a lot in my country',
-            starterLine: 'Public transport .................................................................... in my country.',
+            starterLine: 'Public transport …………………………………… in my country',
             sample: 'is used a lot',
+            acceptedAnswers: ['is used a lot'],
+            fullAnswer: 'Public transport is used a lot in my country.',
+            grammarNote: 'Chủ điểm ngữ pháp: Câu bị động thì Hiện tại đơn (S + am/is/are + V3/ed).',
           },
           {
             id: 'W1_Q5',
             number: 5,
             first: "5. Don't sit outside in the sun for a long time, or you will get sunburnt.",
-            starterLine: 'If you ......................................................................... you will get sunburnt.',
-            sample: 'sit outside in the sun for a long time,',
+            starterLine: 'If you ………………………………………………….., you will get sunburnt.',
+            sample: 'sit outside in the sun for a long time',
+            acceptedAnswers: [
+              'sit outside in the sun for a long time',
+              'sit outside in the sun for a long time,',
+            ],
+            fullAnswer: 'If you sit outside in the sun for a long time, you will get sunburnt.',
+            grammarNote:
+              'Chủ điểm ngữ pháp: Câu điều kiện loại 1 (If + S + V(s/es), S + will + V-inf) diễn tả mệnh lệnh/cảnh báo thay cho cấu trúc Don\'t V..., or....',
           },
         ],
       },
       2: {
-        title: 'WRITING PART 2 (Short Note / Email: 35 - 45 words)',
-        instruction: 'Write 35-45 words on your answer sheet.',
-        promptTitle: 'You could not meet your friend yesterday for a picnic. In your note/email, include:',
+        title: 'WRITING PART 2 (Short Note: 35 - 45 words)',
+        instruction: 'Write 35 - 45 words on your answer sheet.',
+        promptTitle:
+          'You were not able to meet your friend yesterday to go on a picnic together. In your note, you should:',
         promptBullets: [
           'Apologise for not meeting your friend.',
-          'Explain why you could not meet.',
+          'Explain why you could not meet your friend.',
           'Suggest when to meet next.',
+        ],
+        sampleAnswers: [
+          {
+            label: 'Bài mẫu tham khảo 1 (41 từ)',
+            text: "Hi Peter,\nI'm really sorry I couldn't meet you for our picnic yesterday. My motorbike broke down on the way, and I had to take it to the repair shop. Are you free this Sunday morning? Let's go then!\nBest,",
+          },
+          {
+            label: 'Bài mẫu tham khảo 2 (39 từ)',
+            text: "Dear Ann,\nI'm so sorry for missing our picnic yesterday. I suddenly had a bad headache and had to stay in bed all day. How about meeting this Saturday afternoon at the park instead? Let me know!\nYours,",
+          },
         ],
       },
     },
   },
   speaking: {
     part1Questions: [
-      '1. Where do you live?',
-      '2. How long have you live there?',
-      '3. What do you often do in your free time?',
-      '4. Have you got any plans for the next weekend?',
+      {
+        q: '1. How do you usually spend your free time?',
+        sample:
+          'In my free time, I usually enjoy relaxing at home by listening to music or watching English movies to improve my listening skills. On weekends, I often hang out with my close friends at a local coffee shop or take a walk in the park to get some fresh air.',
+      },
+      {
+        q: '2. How often do you do exercise?',
+        sample:
+          'I try to exercise at least three or four times a week. Usually, I go jogging for about thirty minutes in the early morning before work because it helps me feel energetic and stay focused throughout the day.',
+      },
+      {
+        q: '3. Are you reading any good books at the moment?',
+        sample:
+          'Yes, I am currently reading a self-help book called Atomic Habits. It gives very practical advice on how to build good daily routines and break bad habits. I usually read a few pages every night before going to bed.',
+      },
+      {
+        q: '4. Where are you planning to go this year?',
+        sample:
+          "This summer, I'm planning to take a short trip to Da Nang with my family. We want to spend a few days relaxing on the beach, enjoying fresh seafood, and visiting Ba Na Hills together.",
+      },
     ],
-    part2Topic: 'Describe a memorable trip or holiday you have taken recently.',
+    part2Topic: 'Talk about an effective activity to keep fit.',
     part2Prompts: [
-      'Where you went and who you travelled with',
-      'What activities you did during the trip',
-      'Why this trip was memorable to you',
+      'What it is',
+      'Why it is effective',
+      'How you like it',
     ],
+    part2Sample: `Today, I would like to talk about jogging, which is one of the most effective activities to keep fit.
+
+Jogging is simply running at a slow, steady pace, and I usually do it in the park near my house every morning for about thirty minutes. I think it is extremely effective for several reasons. First, it helps burn calories, strengthen muscles, and improve heart health. Second, it doesn't require any expensive equipment or gym membership—all you need is a good pair of running shoes.
+
+Personally, I really love this activity because it not only keeps me in shape but also helps me reduce stress after busy working days. Breathing in the fresh morning air makes me feel refreshed and full of energy. I definitely plan to keep up this habit in the future.`,
   },
 };
 
@@ -827,7 +1109,7 @@ export default function FobiB1ExamPage() {
   const [skillRemainingSec, setSkillRemainingSec] = useState({
     listening: 25 * 60,
     reading: 45 * 60,
-    writing: 30 * 60,
+    writing: 25 * 60,
     speaking: 14 * 60,
   });
 
@@ -842,6 +1124,7 @@ export default function FobiB1ExamPage() {
   const [saveToast, setSaveToast] = useState(false);
   const [modalConfig, setModalConfig] = useState(null);
   const [resultData, setResultData] = useState(null);
+  const [reviewTab, setReviewTab] = useState('listening');
 
   const videoRef = useRef(null);
   const [webcamStream, setWebcamStream] = useState(null);
@@ -894,6 +1177,12 @@ export default function FobiB1ExamPage() {
     }
   };
 
+  const isRewriteCorrect = (item, rawInput) => {
+    const val = (rawInput || '').trim().replace(/\.+$/, '').toLowerCase();
+    if (!val) return false;
+    return item.acceptedAnswers.some((acc) => acc.replace(/\.+$/, '').toLowerCase() === val);
+  };
+
   const computeAndOpenResult = () => {
     stopCamera();
     stopAudio();
@@ -915,25 +1204,19 @@ export default function FobiB1ExamPage() {
       });
     });
 
-    // Thang điểm chuẩn:
-    // Listening: 1đ/câu x 20 = 20đ
-    // Reading: 1.5đ/câu x 20 = 30đ
-    // Writing: Viết lại câu 2đ/câu x 5 = 10đ + Email/Note = 20đ -> Tổng 30đ
-    // Speaking: Tổng 20đ
     let w1Correct = 0;
     EXAM_DATA.writing.parts[1].items.forEach((item) => {
-      const val = (answers[item.id] || '').trim().toLowerCase();
-      if (val && val === item.sample.toLowerCase()) w1Correct += 1;
+      if (isRewriteCorrect(item, answers[item.id])) w1Correct += 1;
     });
 
-    const w1Score = w1Correct * 2; // tối đa 10 điểm
+    const w1Score = w1Correct * 2;
     const words = countWords(answers['W2_NOTE'] || '');
-    const w2Score = words >= 35 && words <= 45 ? 18 : words > 0 ? 12 : 0; // tối đa 20 điểm
-    const writingScoreNum = w1Score + w2Score; // tối đa 30 điểm
+    const w2Score = words >= 35 && words <= 45 ? 18 : words > 0 ? 12 : 0;
+    const writingScoreNum = w1Score + w2Score;
 
-    const listeningScoreNum = lCorrect * 1; // tối đa 20 điểm
-    const readingScoreNum = rCorrect * 1.5; // tối đa 30 điểm
-    const speakingScoreNum = 14; // tối đa 20 điểm
+    const listeningScoreNum = lCorrect * 1;
+    const readingScoreNum = rCorrect * 1.5;
+    const speakingScoreNum = 14;
     const totalScoreNum = listeningScoreNum + readingScoreNum + writingScoreNum + speakingScoreNum;
 
     setResultData({
@@ -951,6 +1234,7 @@ export default function FobiB1ExamPage() {
       speakingScore: speakingScoreNum.toFixed(1),
       totalScore: totalScoreNum.toFixed(1),
     });
+    setReviewTab('listening');
     setScreen('result');
   };
 
@@ -997,7 +1281,7 @@ export default function FobiB1ExamPage() {
       rec_1: 120,
       review_1: 20,
       prep_2: 60,
-      rec_2: 240,
+      rec_2: 300,
       review_2: 20,
       done: 0,
     };
@@ -1453,8 +1737,8 @@ export default function FobiB1ExamPage() {
             <ul style={{ margin: '0 0 16px 0', paddingLeft: '20px' }}>
               <li><strong>Listening (25&apos;):</strong> 20 câu (1đ/câu = 20 điểm, mỗi Part nghe 1 lần)</li>
               <li><strong>Reading (45&apos;):</strong> 20 câu (1.5đ/câu = 30 điểm)</li>
-              <li><strong>Writing (30&apos;):</strong> Viết lại câu 5 câu (2đ/câu = 10 điểm) + Email/Note (20 điểm) = 30 điểm</li>
-              <li><strong>Speaking (14&apos;):</strong> Tổng 20 điểm</li>
+              <li><strong>Writing (25&apos;):</strong> Viết lại câu 5 câu (2đ/câu = 10 điểm) + Short Note (20 điểm) = 30 điểm</li>
+              <li><strong>Speaking:</strong> Part 1 (2&apos;) + Part 2 (5&apos;) — Tổng 20 điểm</li>
             </ul>
             <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>2. KIỂM TRA MICRO</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1488,12 +1772,20 @@ export default function FobiB1ExamPage() {
     const cards = [
       { label: 'LISTENING', score: `${resultData.listeningScore}/20`, sub: `1đ/câu • Đúng ${resultData.lCorrect}/${resultData.lTotal} câu`, color: '#2563eb' },
       { label: 'READING', score: `${resultData.readingScore}/30`, sub: `1.5đ/câu • Đúng ${resultData.rCorrect}/${resultData.rTotal} câu`, color: '#4f46e5' },
-      { label: 'WRITING', score: `${resultData.writingScore}/30`, sub: `Viết lại câu: ${resultData.w1Score}/10 (${resultData.w1Correct}/5) • Email: ${resultData.w2Score}/20 (${resultData.words} từ)`, color: '#d97706' },
+      { label: 'WRITING', score: `${resultData.writingScore}/30`, sub: `Viết lại câu: ${resultData.w1Score}/10 (${resultData.w1Correct}/5) • Note: ${resultData.w2Score}/20 (${resultData.words} từ)`, color: '#d97706' },
       { label: 'SPEAKING', score: `${resultData.speakingScore}/20`, sub: 'Tổng điểm phần nói: 20 điểm', color: '#059669' },
     ];
+
+    const reviewTabs = [
+      { id: 'listening', label: 'Đáp án & Giải thích Listening (20 câu)' },
+      { id: 'reading', label: 'Đáp án & Giải thích Reading (20 câu)' },
+      { id: 'writing', label: 'Đáp án & Bài mẫu Writing' },
+      { id: 'speaking', label: 'Bài mẫu gợi ý Speaking' },
+    ];
+
     return (
-      <section style={{ minHeight: '100vh', width: '100%', backgroundColor: '#f1f5f9', padding: '32px', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-        <div style={{ maxWidth: '1020px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <section style={{ minHeight: '100vh', width: '100%', backgroundColor: '#f1f5f9', padding: '28px 20px', boxSizing: 'border-box', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+        <div style={{ maxWidth: '1040px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', padding: '20px 24px', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
             <div>
               <h1 style={{ margin: 0, fontSize: '20px', color: '#0f172a' }}>
@@ -1525,6 +1817,259 @@ export default function FobiB1ExamPage() {
                 <div style={{ fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>{c.sub}</div>
               </div>
             ))}
+          </div>
+
+          {/* Khu vực Đáp án & Giải thích chi tiết */}
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 2px 6px rgba(0,0,0,0.04)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc' }}>
+              {reviewTabs.map((t) => {
+                const active = reviewTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setReviewTab(t.id)}
+                    style={{
+                      padding: '13px 18px',
+                      border: 'none',
+                      borderBottom: active ? '3px solid #2563eb' : '3px solid transparent',
+                      backgroundColor: active ? '#ffffff' : 'transparent',
+                      color: active ? '#1d4ed8' : '#475569',
+                      fontWeight: active ? 700 : 600,
+                      fontSize: '13px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              {reviewTab === 'listening' &&
+                Object.entries(EXAM_DATA.listening.parts).map(([partKey, partObj]) => (
+                  <div key={partKey} style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#1e40af' }}>{partObj.title}</h3>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {partObj.questions.map((q) => {
+                        const userAns = answers[q.id] || 'Chưa chọn';
+                        const isOk = userAns === q.answer;
+                        const correctLabel = q.textOptions
+                          ? `${q.answer}. ${q.textOptions.find((o) => o.key === q.answer)?.text || ''}`
+                          : q.answer;
+                        return (
+                          <div
+                            key={q.id}
+                            style={{
+                              backgroundColor: isOk ? '#f0fdf4' : '#fef2f2',
+                              border: `1px solid ${isOk ? '#bbf7d0' : '#fecaca'}`,
+                              borderRadius: '6px',
+                              padding: '12px 14px',
+                              fontSize: '13.5px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+                              <strong style={{ color: '#0f172a' }}>
+                                Câu {q.number}: {q.text}
+                              </strong>
+                              <span
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: '999px',
+                                  backgroundColor: isOk ? '#16a34a' : '#dc2626',
+                                  color: '#ffffff',
+                                }}
+                              >
+                                {isOk ? '✓ Đúng (+1đ)' : '✗ Sai (0đ)'}
+                              </span>
+                            </div>
+                            <div style={{ marginBottom: '4px', color: '#334155' }}>
+                              Bạn chọn: <strong>{userAns}</strong> • Đáp án đúng: <strong style={{ color: '#15803d' }}>{correctLabel}</strong>
+                            </div>
+                            <div style={{ color: '#1e293b', lineHeight: 1.55 }}>
+                              <strong>Giải thích:</strong> {q.explanation}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {partObj.script && (
+                      <details style={{ marginTop: '14px', backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '10px 14px' }}>
+                        <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: '13px', color: '#0f172a' }}>
+                          Xem Audio Script (Tapescript) — Part {partKey}
+                        </summary>
+                        <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '13px', color: '#334155', lineHeight: 1.65, margin: '10px 0 0 0' }}>
+                          {partObj.script}
+                        </pre>
+                      </details>
+                    )}
+                  </div>
+                ))}
+
+              {reviewTab === 'reading' &&
+                Object.entries(EXAM_DATA.reading.parts).map(([partKey, partObj]) => (
+                  <div key={partKey} style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#4338ca' }}>{partObj.title}</h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {partObj.questions.map((q) => {
+                        const userAns = answers[q.id] || 'Chưa chọn';
+                        const isOk = userAns === q.answer;
+                        const correctOpt = q.textOptions.find((o) => o.key === q.answer);
+                        return (
+                          <div
+                            key={q.id}
+                            style={{
+                              backgroundColor: isOk ? '#f0fdf4' : '#fef2f2',
+                              border: `1px solid ${isOk ? '#bbf7d0' : '#fecaca'}`,
+                              borderRadius: '6px',
+                              padding: '12px 14px',
+                              fontSize: '13.5px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+                              <strong style={{ color: '#0f172a' }}>
+                                Câu {q.number}: {q.text}
+                              </strong>
+                              <span
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: '999px',
+                                  backgroundColor: isOk ? '#16a34a' : '#dc2626',
+                                  color: '#ffffff',
+                                }}
+                              >
+                                {isOk ? '✓ Đúng (+1.5đ)' : '✗ Sai (0đ)'}
+                              </span>
+                            </div>
+                            <div style={{ marginBottom: '4px', color: '#334155' }}>
+                              Bạn chọn: <strong>{userAns}</strong> • Đáp án đúng:{' '}
+                              <strong style={{ color: '#15803d' }}>
+                                {q.answer}. {correctOpt?.text}
+                              </strong>
+                            </div>
+                            <div style={{ color: '#1e293b', lineHeight: 1.55 }}>
+                              <strong>Giải thích:</strong> {q.explanation}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+              {reviewTab === 'writing' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#b45309' }}>
+                      Part 1: Viết lại câu (2 điểm/câu • Tổng 10 điểm)
+                    </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {EXAM_DATA.writing.parts[1].items.map((item) => {
+                        const userVal = (answers[item.id] || '').trim();
+                        const isOk = isRewriteCorrect(item, userVal);
+                        return (
+                          <div
+                            key={item.id}
+                            style={{
+                              backgroundColor: isOk ? '#f0fdf4' : '#fffbeb',
+                              border: `1px solid ${isOk ? '#bbf7d0' : '#fde68a'}`,
+                              borderRadius: '6px',
+                              padding: '12px 14px',
+                              fontSize: '13.5px',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                              <strong style={{ color: '#0f172a' }}>{item.first}</strong>
+                              <span
+                                style={{
+                                  fontSize: '12px',
+                                  fontWeight: 700,
+                                  padding: '2px 8px',
+                                  borderRadius: '999px',
+                                  backgroundColor: isOk ? '#16a34a' : '#d97706',
+                                  color: '#ffffff',
+                                }}
+                              >
+                                {isOk ? '✓ Đúng (+2đ)' : 'Cần đối chiếu (0đ)'}
+                              </span>
+                            </div>
+                            <div style={{ color: '#475569', marginBottom: '4px' }}>{item.starterLine}</div>
+                            <div style={{ color: '#334155', marginBottom: '4px' }}>
+                              Bài làm của bạn: <strong>{userVal || '(Bỏ trống)'}</strong>
+                            </div>
+                            <div style={{ color: '#15803d', fontWeight: 700, marginBottom: '4px' }}>
+                              Đáp án chuẩn: {item.fullAnswer}
+                            </div>
+                            <div style={{ color: '#1e293b' }}>{item.grammarNote}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 10px 0', fontSize: '15px', color: '#b45309' }}>
+                      Part 2: Viết ghi chú ngắn (Short Note: 35–45 words • Tổng 20 điểm)
+                    </h3>
+                    <div style={{ backgroundColor: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '12px', marginBottom: '12px', fontSize: '13.5px' }}>
+                      <div style={{ fontWeight: 700, marginBottom: '4px' }}>
+                        Bài làm của bạn ({resultData.words} từ):
+                      </div>
+                      <div style={{ whiteSpace: 'pre-wrap', color: '#0f172a' }}>
+                        {(answers['W2_NOTE'] || '').trim() || '(Thí sinh chưa nhập bài viết)'}
+                      </div>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+                      {EXAM_DATA.writing.parts[2].sampleAnswers.map((s, idx) => (
+                        <div key={idx} style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '12px 14px', fontSize: '13.5px' }}>
+                          <div style={{ fontWeight: 700, color: '#166534', marginBottom: '6px' }}>{s.label}</div>
+                          <div style={{ whiteSpace: 'pre-line', color: '#1e293b', lineHeight: 1.6 }}>{s.text}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {reviewTab === 'speaking' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 12px 0', fontSize: '15px', color: '#047857' }}>
+                      Part 1: Phỏng vấn tương tác (2 phút) — Bài mẫu gợi ý trình độ B1
+                    </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                      {EXAM_DATA.speaking.part1Questions.map((item, idx) => (
+                        <div key={idx} style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '12px 14px', fontSize: '13.5px' }}>
+                          <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '4px' }}>{item.q}</div>
+                          <div style={{ color: '#1e293b', lineHeight: 1.6 }}>
+                            <strong>Gợi ý trả lời:</strong> {item.sample}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '18px' }}>
+                    <h3 style={{ margin: '0 0 8px 0', fontSize: '15px', color: '#047857' }}>
+                      Part 2: Nói độc thoại theo chủ đề (5 phút) — Bài mẫu gợi ý trình độ B1
+                    </h3>
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: '#0f172a', marginBottom: '6px' }}>
+                      Đề bài: {EXAM_DATA.speaking.part2Topic} ({EXAM_DATA.speaking.part2Prompts.join(' / ')})
+                    </div>
+                    <div style={{ backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '6px', padding: '14px', whiteSpace: 'pre-line', fontSize: '13.5px', color: '#1e293b', lineHeight: 1.65 }}>
+                      {EXAM_DATA.speaking.part2Sample}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -1939,7 +2484,7 @@ export default function FobiB1ExamPage() {
                     LƯU Ý
                   </h2>
                   <p style={{ margin: '6px 0' }}>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</p>
-                  <p style={{ margin: '6px 0' }}>- PHẦN THI NÓI BAO GỒM 2 PHẦN (PART 1 &amp; PART 2).</p>
+                  <p style={{ margin: '6px 0' }}>- PHẦN THI NÓI BAO GỒM 2 PHẦN (PART 1: 2 PHÚT &amp; PART 2: 5 PHÚT).</p>
                   <p style={{ margin: '6px 0' }}>- HỆ THỐNG SẼ TỰ ĐỘNG ĐẾM NGƯỢC CHUẨN BỊ VÀ THU ÂM BÀI NÓI CỦA THÍ SINH TUẦN TỰ CHO ĐẾN HẾT.</p>
                   <p style={{ margin: '6px 0' }}>- TRONG QUÁ TRÌNH LÀM BÀI NÓI, KHÔNG THAO TÁC VỚI HỆ THỐNG BẰNG CHUỘT VÀ BÀN PHÍM.</p>
                 </div>
@@ -1985,9 +2530,9 @@ export default function FobiB1ExamPage() {
                 </div>
 
                 <div style={{ padding: '20px 24px', fontSize: '13px', color: '#1e293b', lineHeight: 1.7 }}>
-                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>1. Part 1: Social Interaction (2&apos;)</div>
-                  {EXAM_DATA.speaking.part1Questions.map((q, idx) => (
-                    <div key={idx} style={{ paddingLeft: '8px' }}>{q}</div>
+                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>1. Part 1 (2 phút)</div>
+                  {EXAM_DATA.speaking.part1Questions.map((item, idx) => (
+                    <div key={idx} style={{ paddingLeft: '8px' }}>{item.q}</div>
                   ))}
                 </div>
               </div>
@@ -2000,11 +2545,11 @@ export default function FobiB1ExamPage() {
             {spkStage === 'prep_2' && (
               <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '32px', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                  <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>CHUẨN BỊ BÀI NÓI SỐ 2 (PART 2)</span>
+                  <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>CHUẨN BỊ BÀI NÓI SỐ 2 (PART 2 - 5 PHÚT)</span>
                   <span style={{ fontSize: '28px', fontWeight: 800, color: '#ef4444', fontFamily: 'monospace' }}>{spkSec}s</span>
                 </div>
                 <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '16px', fontSize: '14px', color: '#1e293b' }}>
-                  <div style={{ fontWeight: 700, marginBottom: '8px' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
+                  <div style={{ fontWeight: 700, marginBottom: '8px' }}>{EXAM_DATA.speaking.part2Topic}</div>
                   <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.7 }}>
                     {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
                       <li key={i}>{p}</li>
@@ -2042,7 +2587,7 @@ export default function FobiB1ExamPage() {
                 </div>
 
                 <div style={{ padding: '20px 24px', fontSize: '13px', color: '#1e293b', lineHeight: 1.7 }}>
-                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>2. Part 2: Topic Discussion</div>
+                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>2. Part 2 (5 phút)</div>
                   <div style={{ fontWeight: 600, marginBottom: '6px' }}>{EXAM_DATA.speaking.part2Topic}</div>
                   <ul style={{ margin: 0, paddingLeft: '20px' }}>
                     {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
