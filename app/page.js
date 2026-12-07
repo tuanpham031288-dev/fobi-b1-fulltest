@@ -3,11 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 const MEDIA_CONFIG = {
-  // Đổi thành thư mục ảnh thật của Thầy trên public/, ví dụ '/images' hoặc '/images/test1'
-  imageBase: '/images/test1',
-  // Đổi thành thư mục audio thật của Thầy trên public/, ví dụ '/audio' hoặc '/audio/test1'
-  audioBase: '/audio/test1',
-  // Nếu Thầy có link URL ngoài (Cloudinary, Drive, GitHub raw...) cho từng đề/part, điền vào đây
+  imageBase: '/images',
+  audioBase: '/audio',
   customAudioUrls: {
     '01': { 1: '', 2: '', 3: '' },
     '02': { 1: '', 2: '', 3: '' },
@@ -18,15 +15,19 @@ const MEDIA_CONFIG = {
 function getImageCandidates(examNumber, part, qNumber, optionKey) {
   const folder = examNumber === '01' ? MEDIA_CONFIG.imageBase : `/images/test${Number(examNumber)}`;
   const optLow = optionKey.toLowerCase();
+  const optUp = optionKey.toUpperCase();
   const base = folder.replace(/\/+$/, '');
   return [
-    `${base}/part${part}_q${qNumber}_${optLow}.jpg`,
+    `${base}/q${qNumber}.png`,
+    `${base}/q${qNumber}.jpg`,
+    `${base}/q${qNumber}.webp`,
     `${base}/part${part}_q${qNumber}_${optLow}.png`,
-    `${base}/part${part}_q${qNumber}_${optLow}.webp`,
-    `${base}/q${qNumber}_${optLow}.jpg`,
+    `${base}/part${part}_q${qNumber}_${optLow}.jpg`,
     `${base}/q${qNumber}_${optLow}.png`,
-    `${base}/${qNumber}${optLow}.jpg`,
+    `${base}/q${qNumber}_${optLow}.jpg`,
     `${base}/${qNumber}${optLow}.png`,
+    `${base}/${qNumber}${optLow}.jpg`,
+    `${base}/${qNumber}${optUp}.jpg`,
   ];
 }
 
@@ -36,9 +37,12 @@ function getAudioCandidates(examNumber, part) {
   const folder = examNumber === '01' ? MEDIA_CONFIG.audioBase : `/audio/test${Number(examNumber)}`;
   const base = folder.replace(/\/+$/, '');
   return [
+    `${base}/${encodeURIComponent(`Part ${part}.mp3`)}`,
+    `${base}/Part${part}.mp3`,
     `${base}/part${part}.mp3`,
     `${base}/listening_part${part}.mp3`,
     `${base}/audio_part${part}.mp3`,
+    `${base}/${encodeURIComponent(`Part ${part}.wav`)}`,
     `${base}/part${part}.wav`,
     `${base}/part${part}.m4a`,
   ];
@@ -429,9 +433,9 @@ Many cities now bring nature into daily life, such as Dubai planning a shopping 
   speaking: {
     part1Questions: [
       '1. Where do you live?',
-      '2. How long have you lived there?',
+      '2. How long have you live there?',
       '3. What do you often do in your free time?',
-      '4. Have you got any plans for next weekend?',
+      '4. Have you got any plans for the next weekend?',
     ],
     part2Topic: 'Describe a memorable trip or holiday you have taken recently.',
     part2Prompts: [
@@ -505,7 +509,7 @@ function ListeningPictureCard({ examNumber, part, qNumber, optionKey, active, on
           />
         ) : (
           <span style={{ color: '#64748b', fontWeight: 700, fontSize: '11px', textAlign: 'center' }}>
-            Không tìm thấy ảnh Q{qNumber} ({optionKey})
+            Chưa có ảnh Q{qNumber} ({optionKey})
           </span>
         )}
       </div>
@@ -604,8 +608,8 @@ function SplitPaneLayout({ left, right, initialLeftPct = 46 }) {
   );
 }
 
-function VoiceLevelMeter({ active }) {
-  const [bars, setBars] = useState([22, 48, 72, 35, 84, 56, 30, 68, 90, 44, 62, 28, 76, 52, 40, 66]);
+function LiveRecordingWaveStrip({ active }) {
+  const [bars, setBars] = useState([28, 65, 88, 42, 95, 58, 32, 74, 92, 48, 66, 26, 80, 54, 38, 70, 84, 44, 60, 34, 78, 52, 40, 68]);
   const analyserRef = useRef(null);
   const micStreamRef = useRef(null);
   const audioCtxRef = useRef(null);
@@ -644,30 +648,29 @@ function VoiceLevelMeter({ active }) {
           src.connect(analyser);
           analyserRef.current = analyser;
         })
-        .catch(() => {
-          // Dùng sóng âm mô phỏng nếu người dùng chưa cấp quyền micro
-        });
+        .catch(() => {});
     }
 
     const timer = window.setInterval(() => {
       if (analyserRef.current) {
         const dataArr = new Uint8Array(analyserRef.current.frequencyBinCount);
         analyserRef.current.getByteFrequencyData(dataArr);
-        const nextBars = Array.from({ length: 16 }, (_, i) => {
-          const val = dataArr[i % dataArr.length] || 0;
-          return Math.max(14, Math.min(100, Math.round((val / 255) * 100) + (i % 3) * 10));
-        });
-        setBars(nextBars);
+        setBars((prev) =>
+          prev.map((_, i) => {
+            const val = dataArr[i % dataArr.length] || 0;
+            return Math.max(15, Math.min(100, Math.round((val / 255) * 100) + (i % 4) * 8));
+          })
+        );
       } else {
         setBars((prev) =>
           prev.map((_, idx) => {
-            const wave = Math.abs(Math.sin(Date.now() / 160 + idx * 0.75));
-            const jitter = ((idx * 17 + Math.floor(Date.now() / 90)) % 35) / 100;
+            const wave = Math.abs(Math.sin(Date.now() / 150 + idx * 0.65));
+            const jitter = ((idx * 19 + Math.floor(Date.now() / 85)) % 40) / 100;
             return Math.max(16, Math.min(98, Math.round((wave * 0.65 + jitter * 0.35) * 100)));
           })
         );
       }
-    }, 110);
+    }, 105);
 
     return () => {
       cancelled = true;
@@ -678,28 +681,104 @@ function VoiceLevelMeter({ active }) {
   return (
     <div
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
+        backgroundColor: '#050505',
+        height: '44px',
+        padding: '4px 14px',
+        display: 'flex',
+        alignItems: 'flex-end',
         gap: '4px',
-        height: '32px',
-        padding: '0 10px',
-        backgroundColor: active ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.08)',
-        borderRadius: '4px',
+        borderBottom: '1px solid #262626',
       }}
     >
-      {bars.map((h, idx) => (
+      {bars.map((h, i) => (
         <span
-          key={idx}
+          key={i}
           style={{
             display: 'inline-block',
-            width: '4px',
-            height: active ? `${Math.max(16, Math.round((h / 100) * 24))}px` : '5px',
-            backgroundColor: active ? '#4ade80' : '#cbd5e1',
-            borderRadius: '2px',
-            transition: 'height 90ms linear',
+            width: '5px',
+            height: `${Math.max(4, Math.round((h / 100) * 34))}px`,
+            backgroundColor: '#22d3ee',
+            borderRadius: '1px',
+            transition: 'height 85ms linear',
           }}
         />
       ))}
+    </div>
+  );
+}
+
+function PlaybackReviewBar({ speechNum, reviewSec, onContinue }) {
+  const [paused, setPaused] = useState(false);
+  const progressPct = Math.max(8, Math.min(92, Math.round(((20 - reviewSec) / 20) * 100)));
+
+  return (
+    <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '24px', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+      <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', marginBottom: '10px' }}>
+        Bạn đang nghe lại bài nói số {speechNum}{' '}
+        <span style={{ fontStyle: 'italic', fontWeight: 500, color: '#334155' }}>
+          (Thời gian nghe lại tối đa: 20 giây trước khi tiếp tục phần thi tiếp theo • Còn {reviewSec}s)
+        </span>
+      </div>
+
+      <div
+        style={{
+          position: 'relative',
+          height: '92px',
+          backgroundColor: '#e2e8f0',
+          border: '1px solid #cbd5e1',
+          borderRadius: '4px',
+          display: 'flex',
+          alignItems: 'center',
+          overflow: 'hidden',
+        }}
+      >
+        <div style={{ width: '100%', height: '1.5px', backgroundColor: '#f87171' }} />
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: `${progressPct}%`,
+            width: '2px',
+            backgroundColor: '#0284c7',
+          }}
+        />
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginTop: '14px' }}>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          style={{
+            backgroundColor: '#25a59a',
+            color: '#ffffff',
+            border: 'none',
+            fontWeight: 700,
+            fontSize: '12px',
+            padding: '8px 18px',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          {paused ? 'NGHE TIẾP' : 'TẠM DỪNG NGHE'}
+        </button>
+        <button
+          type="button"
+          onClick={onContinue}
+          style={{
+            backgroundColor: '#e85d75',
+            color: '#ffffff',
+            border: 'none',
+            fontWeight: 700,
+            fontSize: '12px',
+            padding: '8px 18px',
+            borderRadius: '4px',
+            cursor: 'pointer',
+          }}
+        >
+          THI TIẾP
+        </button>
+      </div>
     </div>
   );
 }
@@ -720,7 +799,7 @@ export default function FobiB1ExamPage() {
     listening: 25 * 60,
     reading: 45 * 60,
     writing: 30 * 60,
-    speaking: 15 * 60,
+    speaking: 14 * 60,
   });
 
   const [answers, setAnswers] = useState({});
@@ -728,9 +807,10 @@ export default function FobiB1ExamPage() {
   const [audioStatusMsg, setAudioStatusMsg] = useState('');
   const audioRef = useRef(null);
 
-  const [speakingPhase, setSpeakingPhase] = useState('notice');
-  const [speakingSec, setSpeakingSec] = useState(60);
-  const [p1WaitSec, setP1WaitSec] = useState(10);
+  // Speaking stages: 'intro_60s' -> 'prep_10s' -> 'rec_1' -> 'review_1' -> 'prep_2' -> 'rec_2' -> 'review_2' -> 'done'
+  const [spkStage, setSpkStage] = useState('intro_60s');
+  const [spkSec, setSpkSec] = useState(60);
+
   const [saveToast, setSaveToast] = useState(false);
   const [modalConfig, setModalConfig] = useState(null);
   const [resultData, setResultData] = useState(null);
@@ -739,6 +819,11 @@ export default function FobiB1ExamPage() {
   const [webcamStream, setWebcamStream] = useState(null);
   const [mediaNote, setMediaNote] = useState('');
   const [micTesting, setMicTesting] = useState(false);
+
+  const resetSpeakingFlow = () => {
+    setSpkStage('intro_60s');
+    setSpkSec(60);
+  };
 
   const stopAudio = () => {
     if (audioRef.current) {
@@ -764,14 +849,14 @@ export default function FobiB1ExamPage() {
       audioRef.current.src = candidateUrl;
       try {
         await audioRef.current.play();
-        setAudioStatusMsg(`Đang phát: ${candidateUrl}`);
+        setAudioStatusMsg(`Đang phát: ${decodeURIComponent(candidateUrl)}`);
         return;
       } catch {
-        // Thử đường dẫn kế tiếp trong danh sách
+        // Thử đường dẫn kế tiếp
       }
     }
 
-    setAudioStatusMsg(`Đã đánh dấu phát 1 lần (chưa tìm thấy file trong ${candidates[0]})`);
+    setAudioStatusMsg(`Đã đánh dấu phát 1 lần (chưa phát được file âm thanh Part ${partNum})`);
   };
 
   const stopCamera = () => {
@@ -847,50 +932,42 @@ export default function FobiB1ExamPage() {
       const next = SKILL_ORDER[idx + 1];
       setCurrentSkill(next);
       setCurrentPart(1);
-      if (next === 'speaking') {
-        setSpeakingPhase('notice');
-        setSpeakingSec(60);
-        setP1WaitSec(10);
-      }
+      if (next === 'speaking') resetSpeakingFlow();
     } else {
       computeAndOpenResult();
     }
   }, [screen, currentSkill, skillRemainingSec]);
 
   useEffect(() => {
-    if (screen !== 'exam' || currentSkill !== 'speaking' || speakingPhase !== 'p1_live') return;
-    if (p1WaitSec <= 0) return;
+    if (screen !== 'exam' || currentSkill !== 'speaking' || spkStage === 'done') return;
     const t = window.setInterval(() => {
-      setP1WaitSec((s) => (s > 1 ? s - 1 : 0));
+      setSpkSec((s) => (s > 1 ? s - 1 : 0));
     }, 1000);
     return () => window.clearInterval(t);
-  }, [screen, currentSkill, speakingPhase, p1WaitSec]);
+  }, [screen, currentSkill, spkStage]);
+
+  const advanceSpeakingStage = (explicitNextStage) => {
+    const order = ['intro_60s', 'prep_10s', 'rec_1', 'review_1', 'prep_2', 'rec_2', 'review_2', 'done'];
+    const durations = {
+      intro_60s: 60,
+      prep_10s: 10,
+      rec_1: 120,
+      review_1: 20,
+      prep_2: 60,
+      rec_2: 240,
+      review_2: 20,
+      done: 0,
+    };
+    const nextStage = explicitNextStage || order[Math.min(order.length - 1, order.indexOf(spkStage) + 1)];
+    setSpkStage(nextStage);
+    setSpkSec(durations[nextStage] ?? 0);
+  };
 
   useEffect(() => {
-    if (screen !== 'exam' || currentSkill !== 'speaking' || speakingPhase === 'completed') return;
-    const t = window.setInterval(() => {
-      setSpeakingSec((s) => (s > 1 ? s - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(t);
-  }, [screen, currentSkill, speakingPhase]);
-
-  useEffect(() => {
-    if (screen !== 'exam' || currentSkill !== 'speaking' || speakingPhase === 'completed') return;
-    if (speakingSec > 0) return;
-    if (speakingPhase === 'notice') {
-      setSpeakingPhase('p1_live');
-      setSpeakingSec(120);
-      setP1WaitSec(10);
-    } else if (speakingPhase === 'p1_live') {
-      setSpeakingPhase('p2_prep');
-      setSpeakingSec(60);
-    } else if (speakingPhase === 'p2_prep') {
-      setSpeakingPhase('p2_record');
-      setSpeakingSec(240);
-    } else if (speakingPhase === 'p2_record') {
-      setSpeakingPhase('completed');
-    }
-  }, [screen, currentSkill, speakingPhase, speakingSec]);
+    if (screen !== 'exam' || currentSkill !== 'speaking' || spkStage === 'done') return;
+    if (spkSec > 0) return;
+    advanceSpeakingStage();
+  }, [screen, currentSkill, spkStage, spkSec]);
 
   const handleToggleCamera = async () => {
     if (webcamStream) {
@@ -984,11 +1061,7 @@ export default function FobiB1ExamPage() {
         setLockedSkills(nextLocked);
         setCurrentSkill(targetSkill);
         setCurrentPart(targetPart);
-        if (targetSkill === 'speaking') {
-          setSpeakingPhase('notice');
-          setSpeakingSec(60);
-          setP1WaitSec(10);
-        }
+        if (targetSkill === 'speaking') resetSpeakingFlow();
         setModalConfig(null);
       },
     });
@@ -1029,31 +1102,10 @@ export default function FobiB1ExamPage() {
           setLockedSkills((prev) => ({ ...prev, [currentSkill]: true }));
           setCurrentSkill(nextSkill);
           setCurrentPart(1);
-          if (nextSkill === 'speaking') {
-            setSpeakingPhase('notice');
-            setSpeakingSec(60);
-            setP1WaitSec(10);
-          }
+          if (nextSkill === 'speaking') resetSpeakingFlow();
           setModalConfig(null);
         },
       });
-    }
-  };
-
-  const advanceSpeaking = () => {
-    if (speakingPhase === 'notice') {
-      setSpeakingPhase('p1_live');
-      setSpeakingSec(120);
-      setP1WaitSec(10);
-    } else if (speakingPhase === 'p1_live') {
-      setSpeakingPhase('p2_prep');
-      setSpeakingSec(60);
-    } else if (speakingPhase === 'p2_prep') {
-      setSpeakingPhase('p2_record');
-      setSpeakingSec(240);
-    } else if (speakingPhase === 'p2_record') {
-      setSpeakingPhase('completed');
-      setSpeakingSec(0);
     }
   };
 
@@ -1359,7 +1411,7 @@ export default function FobiB1ExamPage() {
               <li><strong>Listening (25&apos;):</strong> 3 parts - 20 câu (mỗi Part nghe 1 lần)</li>
               <li><strong>Reading (45&apos;):</strong> 3 parts - 20 câu (đánh số 1 - 20)</li>
               <li><strong>Writing (30&apos;):</strong> Part 1 (5 câu) + Part 2 (Note/Email 35 - 45 từ)</li>
-              <li><strong>Speaking (15&apos;):</strong> Part 1 (4 câu + 10s chờ) + Part 2 (60s tai nghe &amp; chuẩn bị + nói)</li>
+              <li><strong>Speaking (14&apos;):</strong> 60s hướng dẫn + 10s chuẩn bị + thu âm &amp; nghe lại</li>
             </ul>
             <h3 style={{ margin: '0 0 8px 0', color: '#fcd34d', textDecoration: 'underline' }}>2. KIỂM TRA MICRO</h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -1469,7 +1521,7 @@ export default function FobiB1ExamPage() {
             <button
               type="button"
               onClick={computeAndOpenResult}
-              style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer' }}
+              style={{ backgroundColor: '#e85d75', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '6px 16px', borderRadius: '999px', cursor: 'pointer' }}
             >
               KẾT THÚC BÀI THI
             </button>
@@ -1485,7 +1537,7 @@ export default function FobiB1ExamPage() {
         </div>
       </header>
 
-      <main style={{ flex: 1, overflowY: currentSkill === 'reading' && currentPart >= 2 || currentSkill === 'listening' && currentPart === 3 ? 'hidden' : 'auto', backgroundColor: '#f8fafc', padding: '16px 20px' }}>
+      <main style={{ flex: 1, overflowY: (currentSkill === 'reading' && currentPart >= 2) || (currentSkill === 'listening' && currentPart === 3) ? 'hidden' : 'auto', backgroundColor: '#f8fafc', padding: '16px 20px' }}>
         {currentSkill === 'listening' && (() => {
           const partData = EXAM_DATA.listening.parts[currentPart];
           const playedOnce = Boolean(audioPlayedParts[currentPart]);
@@ -1716,143 +1768,182 @@ export default function FobiB1ExamPage() {
 
         {currentSkill === 'speaking' && (
           <div style={{ maxWidth: '880px', margin: '0 auto', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            {speakingPhase === 'notice' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '28px 32px', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
-                <div style={{ flex: '1 1 250px', textAlign: 'center', borderRight: '1px solid #e2e8f0', paddingRight: '24px' }}>
-                  <div style={{ width: '76px', height: '76px', margin: '0 auto 12px auto', borderRadius: '50%', backgroundColor: '#eff6ff', border: '2px solid #2d87cc', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '36px' }}>
+            {spkStage === 'intro_60s' && (
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '32px', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ flex: '1 1 260px', textAlign: 'center', borderRight: '1px solid #e2e8f0', paddingRight: '24px' }}>
+                  <div
+                    style={{
+                      width: '86px',
+                      height: '86px',
+                      margin: '0 auto 12px auto',
+                      borderRadius: '50%',
+                      backgroundColor: '#e0f2fe',
+                      border: '2px solid #0284c7',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '42px',
+                    }}
+                  >
                     🎧
                   </div>
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#0f172a', lineHeight: 1.4 }}>
+                  <div style={{ fontWeight: 800, fontSize: '12px', color: '#0f172a', letterSpacing: '0.2px' }}>
                     BẠN ĐEO TAI NGHE ĐỂ LÀM BÀI THI NÓI
                   </div>
-                  <div style={{ fontSize: '36px', fontWeight: 800, color: '#dc2626', marginTop: '10px', fontFamily: 'monospace' }}>
-                    {speakingSec}s
+                  <div style={{ fontSize: '12px', color: '#1e293b', marginTop: '8px', lineHeight: 1.45 }}>
+                    BẠN CÓ 60s ĐỂ CHUẨN BỊ VÀ ĐỌC HƯỚNG DẪN BÊN PHẢI
+                  </div>
+                  <div style={{ fontSize: '42px', fontWeight: 700, color: '#ef4444', marginTop: '10px', fontFamily: 'monospace' }}>
+                    {spkSec}s
                   </div>
                   <button
                     type="button"
-                    onClick={advanceSpeaking}
-                    style={{ marginTop: '12px', fontSize: '12px', backgroundColor: '#e2e8f0', border: 'none', color: '#1e293b', fontWeight: 700, padding: '6px 14px', borderRadius: '4px', cursor: 'pointer' }}
+                    onClick={() => advanceSpeakingStage('prep_10s')}
+                    style={{ marginTop: '10px', fontSize: '11px', backgroundColor: '#e2e8f0', border: 'none', color: '#1e293b', fontWeight: 700, padding: '5px 12px', borderRadius: '4px', cursor: 'pointer' }}
                   >
-                    Bỏ qua chờ »
+                    Bỏ qua 60s chuẩn bị »
                   </button>
                 </div>
-                <div style={{ flex: '1 1 360px', fontSize: '14px', color: '#1e293b', lineHeight: 1.65 }}>
-                  <h2 style={{ margin: '0 0 12px 0', fontSize: '22px', fontWeight: 500, color: '#0f172a', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
-                    LƯU Ý PHẦN THI NÓI
+
+                <div style={{ flex: '1 1 380px', fontSize: '13px', color: '#1e293b', lineHeight: 1.7 }}>
+                  <h2 style={{ margin: '0 0 12px 0', fontSize: '26px', fontWeight: 400, color: '#0f172a', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                    LƯU Ý
                   </h2>
                   <p style={{ margin: '6px 0' }}>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</p>
-                  <p style={{ margin: '6px 0' }}>- PHẦN THI NÓI BAO GỒM <strong>2 PARTS</strong>:</p>
-                  <p style={{ margin: '6px 0 6px 14px' }}>• <strong>Part 1 (2 phút):</strong> Trả lời 4 câu hỏi ngắn (chờ 10s rồi thu âm).</p>
-                  <p style={{ margin: '6px 0 6px 14px' }}>• <strong>Part 2 (5 phút):</strong> 1 phút chuẩn bị + 4 phút trình bày chủ đề.</p>
+                  <p style={{ margin: '6px 0' }}>- PHẦN THI NÓI BAO GỒM 2 PHẦN (PART 1 &amp; PART 2).</p>
+                  <p style={{ margin: '6px 0' }}>- HỆ THỐNG SẼ TỰ ĐỘNG ĐẾM NGƯỢC CHUẨN BỊ VÀ THU ÂM BÀI NÓI CỦA THÍ SINH TUẦN TỰ CHO ĐẾN HẾT.</p>
+                  <p style={{ margin: '6px 0' }}>- TRONG QUÁ TRÌNH LÀM BÀI NÓI, KHÔNG THAO TÁC VỚI HỆ THỐNG BẰNG CHUỘT VÀ BÀN PHÍM.</p>
                 </div>
               </div>
             )}
 
-            {speakingPhase === 'p1_live' && (() => {
-              const isRecordingNow = p1WaitSec === 0;
-              return (
-                <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
-                  <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '8px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', fontSize: '13px', fontWeight: 700 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span>● {isRecordingNow ? 'ĐANG THU ÂM PART 1' : `CHỜ ${p1WaitSec}s TRƯỚC KHI BẮT ĐẦU PART 1`}</span>
-                      <VoiceLevelMeter active={isRecordingNow} />
-                    </div>
-                    <span style={{ fontFamily: 'monospace' }}>Còn lại: {speakingSec}s</span>
-                  </div>
-                  <div style={{ padding: '24px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div style={{ fontWeight: 800, color: '#9e0b3a', fontSize: '13px', textTransform: 'uppercase' }}>
-                      PART 1 - INTERVIEW QUESTIONS
-                    </div>
-                    <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {EXAM_DATA.speaking.part1Questions.map((q, idx) => (
-                        <div key={idx} style={{ fontWeight: 600, color: '#0f172a' }}>{q}</div>
-                      ))}
-                    </div>
-                    <div style={{ paddingTop: '6px' }}>
-                      <button
-                        type="button"
-                        onClick={advanceSpeaking}
-                        style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 18px', borderRadius: '999px', cursor: 'pointer' }}
-                      >
-                        DỪNG THU / SANG PART 2
-                      </button>
-                    </div>
-                  </div>
+            {spkStage === 'prep_10s' && (
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '44px 24px', textAlign: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ fontSize: '34px', fontWeight: 800, color: '#0f172a', letterSpacing: '0.5px' }}>
+                  THÍ SINH CÓ 10s ĐỂ CHUẨN BỊ
                 </div>
-              );
-            })()}
-
-            {speakingPhase === 'p2_prep' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
-                <div style={{ backgroundColor: '#334155', color: '#ffffff', padding: '10px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
-                  <span>CHUẨN BỊ PART 2 (1 PHÚT)</span>
-                  <span style={{ fontFamily: 'monospace' }}>Còn lại: {speakingSec}s</span>
+                <div style={{ fontSize: '46px', fontWeight: 700, color: '#ef4444', marginTop: '14px', fontFamily: 'monospace' }}>
+                  {spkSec}s
                 </div>
-                <div style={{ padding: '24px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div style={{ fontWeight: 800, fontSize: '16px', color: '#0f172a' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
-                  <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '16px' }}>
-                    <div style={{ fontWeight: 700, marginBottom: '6px', color: '#334155' }}>You should say:</div>
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.7 }}>
-                      {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
-                        <li key={i}>{p}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={advanceSpeaking}
-                      style={{ backgroundColor: '#22b8cf', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 18px', borderRadius: '999px', cursor: 'pointer' }}
-                    >
-                      Bắt đầu nói ngay »
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {speakingPhase === 'p2_record' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
-                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '8px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', fontSize: '13px', fontWeight: 700 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span>● ĐANG THU ÂM PART 2</span>
-                    <VoiceLevelMeter active />
-                  </div>
-                  <span style={{ fontFamily: 'monospace' }}>Còn lại: {speakingSec}s</span>
-                </div>
-                <div style={{ padding: '24px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div style={{ fontWeight: 800, fontSize: '16px', color: '#0f172a' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
-                  <div style={{ backgroundColor: '#fff1f2', border: '1px solid #fecdd3', borderRadius: '6px', padding: '16px' }}>
-                    <div style={{ fontWeight: 700, marginBottom: '6px', color: '#9e0b3a' }}>Gợi ý trình bày:</div>
-                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.7 }}>
-                      {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
-                        <li key={i}>{p}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={advanceSpeaking}
-                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 18px', borderRadius: '999px', cursor: 'pointer' }}
-                    >
-                      DỪNG THU &amp; HOÀN TẤT
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {speakingPhase === 'completed' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '32px', textAlign: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
-                <h2 style={{ margin: '0 0 16px 0', fontSize: '20px', color: '#0f172a' }}>BẠN ĐÃ HOÀN THÀNH PHẦN THI NÓI</h2>
                 <button
                   type="button"
-                  onClick={computeAndOpenResult}
-                  style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '13px', padding: '10px 24px', borderRadius: '999px', cursor: 'pointer' }}
+                  onClick={() => advanceSpeakingStage('rec_1')}
+                  style={{ marginTop: '16px', fontSize: '11px', backgroundColor: '#e2e8f0', border: 'none', color: '#1e293b', fontWeight: 700, padding: '5px 14px', borderRadius: '4px', cursor: 'pointer' }}
                 >
-                  KẾT THÚC BÀI THI &amp; XEM ĐIỂM
+                  Bắt đầu thu âm ngay »
                 </button>
+              </div>
+            )}
+
+            {spkStage === 'rec_1' && (
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '4px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '7px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
+                  <span>BÀI NÓI SỐ 1 ĐANG ĐƯỢC THU ÂM TRỰC TIẾP!</span>
+                  <span style={{ fontFamily: 'monospace' }}>{spkSec}s</span>
+                </div>
+
+                <LiveRecordingWaveStrip active />
+
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '6px 14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', fontSize: '11px' }}>
+                  <button
+                    type="button"
+                    onClick={() => advanceSpeakingStage('review_1')}
+                    style={{ backgroundColor: '#c84b65', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '11px', padding: '4px 12px', borderRadius: '3px', cursor: 'pointer' }}
+                  >
+                    DỪNG THU
+                  </button>
+                  <span style={{ fontWeight: 600 }}>(CHỈ BẤM DỪNG THU KHI ĐÃ HOÀN THÀNH BÀI TRẢ LỜI CỦA MÌNH)</span>
+                </div>
+
+                <div style={{ padding: '20px 24px', fontSize: '13px', color: '#1e293b', lineHeight: 1.7 }}>
+                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>1. Part 1: Social Interaction (2&apos;)</div>
+                  {EXAM_DATA.speaking.part1Questions.map((q, idx) => (
+                    <div key={idx} style={{ paddingLeft: '8px' }}>{q}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {spkStage === 'review_1' && (
+              <PlaybackReviewBar speechNum={1} reviewSec={spkSec} onContinue={() => advanceSpeakingStage('prep_2')} />
+            )}
+
+            {spkStage === 'prep_2' && (
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '32px', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <span style={{ fontSize: '15px', fontWeight: 800, color: '#0f172a' }}>CHUẨN BỊ BÀI NÓI SỐ 2 (PART 2)</span>
+                  <span style={{ fontSize: '28px', fontWeight: 800, color: '#ef4444', fontFamily: 'monospace' }}>{spkSec}s</span>
+                </div>
+                <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '16px', fontSize: '14px', color: '#1e293b' }}>
+                  <div style={{ fontWeight: 700, marginBottom: '8px' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
+                  <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.7 }}>
+                    {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => advanceSpeakingStage('rec_2')}
+                  style={{ marginTop: '14px', backgroundColor: '#25a59a', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '8px 18px', borderRadius: '4px', cursor: 'pointer' }}
+                >
+                  Bắt đầu thu âm Bài nói số 2 »
+                </button>
+              </div>
+            )}
+
+            {spkStage === 'rec_2' && (
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '4px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '7px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
+                  <span>BÀI NÓI SỐ 2 ĐANG ĐƯỢC THU ÂM TRỰC TIẾP!</span>
+                  <span style={{ fontFamily: 'monospace' }}>{spkSec}s</span>
+                </div>
+
+                <LiveRecordingWaveStrip active />
+
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '6px 14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', fontSize: '11px' }}>
+                  <button
+                    type="button"
+                    onClick={() => advanceSpeakingStage('review_2')}
+                    style={{ backgroundColor: '#c84b65', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '11px', padding: '4px 12px', borderRadius: '3px', cursor: 'pointer' }}
+                  >
+                    DỪNG THU
+                  </button>
+                  <span style={{ fontWeight: 600 }}>(CHỈ BẤM DỪNG THU KHI ĐÃ HOÀN THÀNH BÀI TRẢ LỜI CỦA MÌNH)</span>
+                </div>
+
+                <div style={{ padding: '20px 24px', fontSize: '13px', color: '#1e293b', lineHeight: 1.7 }}>
+                  <div style={{ fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>2. Part 2: Topic Discussion</div>
+                  <div style={{ fontWeight: 600, marginBottom: '6px' }}>{EXAM_DATA.speaking.part2Topic}</div>
+                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
+                    {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {spkStage === 'review_2' && (
+              <PlaybackReviewBar speechNum={2} reviewSec={spkSec} onContinue={() => advanceSpeakingStage('done')} />
+            )}
+
+            {spkStage === 'done' && (
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '40px 24px', textAlign: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ fontSize: '20px', fontWeight: 700, color: '#0f172a', marginBottom: '12px' }}>
+                  CHÚC MỪNG BẠN ĐÃ HOÀN THÀNH BÀI THI CỦA MÌNH.
+                </div>
+                <div style={{ fontSize: '15px', fontWeight: 600, color: '#1e293b', marginBottom: '20px' }}>
+                  NHẤN VÀO NÚT{' '}
+                  <button
+                    type="button"
+                    onClick={computeAndOpenResult}
+                    style={{ backgroundColor: '#e85d75', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '5px 12px', borderRadius: '4px', cursor: 'pointer', verticalAlign: 'middle' }}
+                  >
+                    KẾT THÚC BÀI THI
+                  </button>{' '}
+                  PHÍA TRÊN BÊN PHẢI ĐỂ KẾT THÚC.
+                </div>
               </div>
             )}
           </div>
@@ -1928,7 +2019,7 @@ export default function FobiB1ExamPage() {
               setSaveToast(true);
               window.setTimeout(() => setSaveToast(false), 1800);
             }}
-            style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '7px 16px', borderRadius: '999px', cursor: 'pointer', flexShrink: 0 }}
+            style={{ backgroundColor: '#e85d75', color: '#ffffff', border: 'none', fontWeight: 700, fontSize: '12px', padding: '7px 16px', borderRadius: '999px', cursor: 'pointer', flexShrink: 0 }}
           >
             LƯU BÀI
           </button>
@@ -1944,8 +2035,8 @@ export default function FobiB1ExamPage() {
       {modalConfig && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.45)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
           <div style={{ backgroundColor: '#ffffff', borderRadius: '8px', maxWidth: '420px', width: '100%', padding: '24px', textAlign: 'center', boxShadow: '0 20px 30px rgba(0,0,0,0.2)' }}>
-            <h3 style={{ margin: '0 0 12px 0', fontSize: '16px', color: '#e66775' }}>{modalConfig.title}</h3>
-            <div style={{ fontSize: '28px', fontWeight: 800, color: '#e66775', marginBottom: '12px' }}>{modalConfig.fraction}</div>
+            <h3 style={{ margin: '0 0 12px 0', fontSize: '16px', color: '#e85d75' }}>{modalConfig.title}</h3>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#e85d75', marginBottom: '12px' }}>{modalConfig.fraction}</div>
             <p style={{ margin: '0 0 12px 0', fontSize: '14px', fontWeight: 700, color: '#0f172a' }}>{modalConfig.question}</p>
             {modalConfig.lockWarning && (
               <p style={{ margin: '0 0 16px 0', fontSize: '12px', fontStyle: 'italic', color: '#dc2626' }}>
@@ -1956,7 +2047,7 @@ export default function FobiB1ExamPage() {
               <button
                 type="button"
                 onClick={modalConfig.onConfirm}
-                style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 24px', borderRadius: '999px', cursor: 'pointer' }}
+                style={{ backgroundColor: '#e85d75', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 24px', borderRadius: '999px', cursor: 'pointer' }}
               >
                 Đồng ý
               </button>
