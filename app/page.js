@@ -2,6 +2,21 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 
+const MEDIA_CONFIG = {
+  imageBase: '/images/test1',
+  audioBase: '/audio/test1',
+};
+
+function getListeningImageUrl(examNumber, part, qNumber, optionKey) {
+  const folder = examNumber === '01' ? MEDIA_CONFIG.imageBase : `/images/test${Number(examNumber)}`;
+  return `${folder}/part${part}_q${qNumber}_${optionKey.toLowerCase()}.jpg`;
+}
+
+function getListeningAudioUrl(examNumber, part) {
+  const folder = examNumber === '01' ? MEDIA_CONFIG.audioBase : `/audio/test${Number(examNumber)}`;
+  return `${folder}/part${part}.mp3`;
+}
+
 const TEACHER_ACCOUNT = {
   username: 'admin',
   password: 'admin',
@@ -413,6 +428,63 @@ function formatMMSS(sec) {
   return `${String(Math.floor(safe / 60)).padStart(2, '0')} : ${String(safe % 60).padStart(2, '0')}`;
 }
 
+function ListeningPictureCard({ examNumber, part, qNumber, optionKey, active, onSelect }) {
+  const [imgError, setImgError] = useState(false);
+  const src = getListeningImageUrl(examNumber, part, qNumber, optionKey);
+
+  return (
+    <div
+      onClick={onSelect}
+      style={{
+        border: active ? '2px solid #f97316' : '2px solid #cbd5e1',
+        backgroundColor: active ? '#fff7ed' : '#ffffff',
+        borderRadius: '6px',
+        padding: '10px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '8px',
+        cursor: 'pointer',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          height: '110px',
+          backgroundColor: '#f1f5f9',
+          border: '1px solid #e2e8f0',
+          borderRadius: '4px',
+          overflow: 'hidden',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {!imgError ? (
+          <img
+            src={src}
+            alt={`Question ${qNumber} Option ${optionKey}`}
+            onError={() => setImgError(true)}
+            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+          />
+        ) : (
+          <span style={{ color: '#64748b', fontWeight: 700, fontSize: '12px' }}>
+            Chưa có ảnh: {src}
+          </span>
+        )}
+      </div>
+
+      <label
+        onClick={(e) => e.stopPropagation()}
+        style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}
+      >
+        <span>{optionKey}</span>
+        <input type="radio" checked={active} onChange={onSelect} />
+      </label>
+    </div>
+  );
+}
+
 export default function FobiB1ExamPage() {
   const [accounts] = useState(STUDENT_ACCOUNTS);
   const [currentUser, setCurrentUser] = useState(null);
@@ -434,6 +506,9 @@ export default function FobiB1ExamPage() {
 
   const [answers, setAnswers] = useState({});
   const [audioPlayedParts, setAudioPlayedParts] = useState({});
+  const [audioStatusMsg, setAudioStatusMsg] = useState('');
+  const audioRef = useRef(null);
+
   const [speakingPhase, setSpeakingPhase] = useState('notice');
   const [speakingSec, setSpeakingSec] = useState(60);
   const [p1WaitSec, setP1WaitSec] = useState(10);
@@ -446,6 +521,33 @@ export default function FobiB1ExamPage() {
   const [mediaNote, setMediaNote] = useState('');
   const [micTesting, setMicTesting] = useState(false);
 
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  useEffect(() => {
+    stopAudio();
+    setAudioStatusMsg('');
+  }, [currentSkill, currentPart, screen]);
+
+  const handlePlayListeningAudio = async (partNum) => {
+    if (audioPlayedParts[partNum]) return;
+    const url = getListeningAudioUrl(examNumber, partNum);
+    setAudioPlayedParts((p) => ({ ...p, [partNum]: true }));
+    if (audioRef.current) {
+      audioRef.current.src = url;
+      try {
+        await audioRef.current.play();
+        setAudioStatusMsg(`Đang phát: ${url}`);
+      } catch {
+        setAudioStatusMsg(`Đã đánh dấu phát 1 lần (không tìm thấy file: ${url})`);
+      }
+    }
+  };
+
   const stopCamera = () => {
     if (webcamStream) {
       webcamStream.getTracks().forEach((tr) => tr.stop());
@@ -455,6 +557,7 @@ export default function FobiB1ExamPage() {
 
   const computeAndOpenResult = () => {
     stopCamera();
+    stopAudio();
     let lCorrect = 0;
     let lTotal = 0;
     Object.values(EXAM_DATA.listening.parts).forEach((p) => {
@@ -1108,6 +1211,8 @@ export default function FobiB1ExamPage() {
 
   return (
     <section style={{ height: '100vh', width: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff', overflow: 'hidden', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+      <audio ref={audioRef} preload="none" />
+
       <header style={{ height: '46px', backgroundColor: '#e5e7eb', borderBottom: '1px solid #cbd5e1', padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b' }}>{currentUser.fullName}</span>
@@ -1163,23 +1268,26 @@ export default function FobiB1ExamPage() {
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#1e40af', textTransform: 'uppercase', marginBottom: '4px' }}>{partData.title}</div>
               <p style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b', margin: '0 0 12px 0' }}>{partData.instruction}</p>
 
-              <div style={{ backgroundColor: '#231f20', color: '#ffffff', height: '40px', padding: '0 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: '4px', marginBottom: '20px', fontSize: '12px' }}>
-                <button
-                  type="button"
-                  disabled={playedOnce}
-                  onClick={() => setAudioPlayedParts((p) => ({ ...p, [currentPart]: true }))}
-                  style={{
-                    backgroundColor: playedOnce ? '#475569' : '#0ea5e9',
-                    color: '#ffffff',
-                    border: 'none',
-                    fontWeight: 700,
-                    padding: '5px 12px',
-                    borderRadius: '4px',
-                    cursor: playedOnce ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {playedOnce ? 'Đã phát (1 lần)' : '▶ Phát Audio'}
-                </button>
+              <div style={{ backgroundColor: '#231f20', color: '#ffffff', minHeight: '42px', padding: '6px 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', borderRadius: '4px', marginBottom: '20px', fontSize: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button
+                    type="button"
+                    disabled={playedOnce}
+                    onClick={() => handlePlayListeningAudio(currentPart)}
+                    style={{
+                      backgroundColor: playedOnce ? '#475569' : '#0ea5e9',
+                      color: '#ffffff',
+                      border: 'none',
+                      fontWeight: 700,
+                      padding: '6px 14px',
+                      borderRadius: '4px',
+                      cursor: playedOnce ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    {playedOnce ? 'Đã phát (1 lần)' : '▶ Phát Audio'}
+                  </button>
+                  {audioStatusMsg && <span style={{ color: '#93c5fd' }}>{audioStatusMsg}</span>}
+                </div>
                 <span style={{ color: '#fcd34d' }}>Audio chỉ phát 1 lần cho mỗi Part</span>
               </div>
 
@@ -1190,40 +1298,17 @@ export default function FobiB1ExamPage() {
                     <div key={q.id} style={{ marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid #e2e8f0' }}>
                       <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '10px' }}>{q.number}. {q.text}</div>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
-                        {q.options.map((opt) => {
-                          const active = selected === opt;
-                          return (
-                            <div
-                              key={opt}
-                              onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
-                              style={{
-                                border: active ? '2px solid #f97316' : '2px solid #cbd5e1',
-                                backgroundColor: active ? '#fff7ed' : '#ffffff',
-                                borderRadius: '6px',
-                                padding: '12px',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                gap: '8px',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <div style={{ width: '100%', height: '72px', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#475569', fontWeight: 700, fontSize: '13px' }}>
-                                Tranh {opt}
-                              </div>
-                              <label onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}>
-                                <span>{opt}</span>
-                                <input
-                                  type="radio"
-                                  name={q.id}
-                                  value={opt}
-                                  checked={active}
-                                  onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
-                                />
-                              </label>
-                            </div>
-                          );
-                        })}
+                        {q.options.map((opt) => (
+                          <ListeningPictureCard
+                            key={opt}
+                            examNumber={examNumber}
+                            part={currentPart}
+                            qNumber={q.number}
+                            optionKey={opt}
+                            active={selected === opt}
+                            onSelect={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                          />
+                        ))}
                       </div>
                     </div>
                   );
@@ -1367,13 +1452,19 @@ export default function FobiB1ExamPage() {
         })()}
 
         {currentSkill === 'speaking' && (
-          <div style={{ maxWidth: '840px', margin: '0 auto', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <div style={{ maxWidth: '880px', margin: '0 auto', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             {speakingPhase === 'notice' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '32px', display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'center' }}>
-                <div style={{ flex: '1 1 240px', textAlign: 'center', borderRight: '1px solid #e2e8f0', paddingRight: '20px' }}>
-                  <div style={{ fontSize: '44px', marginBottom: '10px' }}>🎧</div>
-                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#1e293b' }}>BẠN ĐEO TAI NGHE ĐỂ LÀM BÀI THI NÓI</div>
-                  <div style={{ fontSize: '34px', fontWeight: 800, color: '#dc2626', marginTop: '12px' }}>{speakingSec}s</div>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '28px 32px', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ flex: '1 1 250px', textAlign: 'center', borderRight: '1px solid #e2e8f0', paddingRight: '24px' }}>
+                  <div style={{ width: '76px', height: '76px', margin: '0 auto 12px auto', borderRadius: '50%', backgroundColor: '#eff6ff', border: '2px solid #2d87cc', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '36px' }}>
+                    🎧
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '13px', color: '#0f172a', lineHeight: 1.4 }}>
+                    BẠN ĐEO TAI NGHE ĐỂ LÀM BÀI THI NÓI
+                  </div>
+                  <div style={{ fontSize: '36px', fontWeight: 800, color: '#dc2626', marginTop: '10px', fontFamily: 'monospace' }}>
+                    {speakingSec}s
+                  </div>
                   <button
                     type="button"
                     onClick={advanceSpeaking}
@@ -1382,31 +1473,38 @@ export default function FobiB1ExamPage() {
                     Bỏ qua chờ »
                   </button>
                 </div>
-                <div style={{ flex: '1 1 320px', fontSize: '14px', color: '#1e293b', lineHeight: 1.6 }}>
-                  <h2 style={{ margin: '0 0 10px 0', fontSize: '20px', fontWeight: 600 }}>LƯU Ý</h2>
-                  <p style={{ margin: '4px 0' }}>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</p>
-                  <p style={{ margin: '4px 0' }}>- PHẦN THI NÓI BAO GỒM <strong>2 PARTS</strong>:</p>
-                  <p style={{ margin: '4px 0 4px 12px' }}>• <strong>Part 1 (2 phút):</strong> Trả lời 4 câu hỏi ngắn (chờ 10s rồi thu âm).</p>
-                  <p style={{ margin: '4px 0 4px 12px' }}>• <strong>Part 2 (5 phút):</strong> 1 phút chuẩn bị + 4 phút trình bày chủ đề.</p>
+                <div style={{ flex: '1 1 360px', fontSize: '14px', color: '#1e293b', lineHeight: 1.65 }}>
+                  <h2 style={{ margin: '0 0 12px 0', fontSize: '22px', fontWeight: 500, color: '#0f172a', borderBottom: '1px solid #e2e8f0', paddingBottom: '8px' }}>
+                    LƯU Ý PHẦN THI NÓI
+                  </h2>
+                  <p style={{ margin: '6px 0' }}>- BẠN ĐANG TRONG KỸ NĂNG NÓI.</p>
+                  <p style={{ margin: '6px 0' }}>- PHẦN THI NÓI BAO GỒM <strong>2 PARTS</strong>:</p>
+                  <p style={{ margin: '6px 0 6px 14px' }}>• <strong>Part 1 (2 phút):</strong> Trả lời 4 câu hỏi ngắn (chờ 10s rồi thu âm).</p>
+                  <p style={{ margin: '6px 0 6px 14px' }}>• <strong>Part 2 (5 phút):</strong> 1 phút chuẩn bị + 4 phút trình bày chủ đề.</p>
                 </div>
               </div>
             )}
 
             {speakingPhase === 'p1_live' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
-                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
-                  <span>{p1WaitSec > 0 ? `CHỜ ${p1WaitSec}s TRƯỚC KHI BẮT ĐẦU PART 1` : 'ĐANG THU ÂM PART 1'}</span>
-                  <span>Còn lại: {speakingSec}s</span>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '10px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
+                  <span>● {p1WaitSec > 0 ? `CHỜ ${p1WaitSec}s TRƯỚC KHI BẮT ĐẦU PART 1` : 'ĐANG THU ÂM PART 1'}</span>
+                  <span style={{ fontFamily: 'monospace' }}>Còn lại: {speakingSec}s</span>
                 </div>
-                <div style={{ padding: '20px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  {EXAM_DATA.speaking.part1Questions.map((q, idx) => (
-                    <div key={idx} style={{ fontWeight: 600 }}>{q}</div>
-                  ))}
-                  <div style={{ paddingTop: '10px' }}>
+                <div style={{ padding: '24px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontWeight: 800, color: '#9e0b3a', fontSize: '13px', textTransform: 'uppercase' }}>
+                    PART 1 - INTERVIEW QUESTIONS
+                  </div>
+                  <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {EXAM_DATA.speaking.part1Questions.map((q, idx) => (
+                      <div key={idx} style={{ fontWeight: 600, color: '#0f172a' }}>{q}</div>
+                    ))}
+                  </div>
+                  <div style={{ paddingTop: '6px' }}>
                     <button
                       type="button"
                       onClick={advanceSpeaking}
-                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
+                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 18px', borderRadius: '999px', cursor: 'pointer' }}
                     >
                       DỪNG THU / SANG PART 2
                     </button>
@@ -1416,23 +1514,26 @@ export default function FobiB1ExamPage() {
             )}
 
             {speakingPhase === 'p2_prep' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
-                <div style={{ backgroundColor: '#334155', color: '#ffffff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ backgroundColor: '#334155', color: '#ffffff', padding: '10px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
                   <span>CHUẨN BỊ PART 2 (1 PHÚT)</span>
-                  <span>Còn lại: {speakingSec}s</span>
+                  <span style={{ fontFamily: 'monospace' }}>Còn lại: {speakingSec}s</span>
                 </div>
-                <div style={{ padding: '20px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ fontWeight: 700, fontSize: '16px' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
-                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
-                    {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
-                      <li key={i}>{p}</li>
-                    ))}
-                  </ul>
+                <div style={{ padding: '24px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontWeight: 800, fontSize: '16px', color: '#0f172a' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
+                  <div style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '16px' }}>
+                    <div style={{ fontWeight: 700, marginBottom: '6px', color: '#334155' }}>You should say:</div>
+                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.7 }}>
+                      {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
+                        <li key={i}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
                   <div>
                     <button
                       type="button"
                       onClick={advanceSpeaking}
-                      style={{ backgroundColor: '#22b8cf', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
+                      style={{ backgroundColor: '#22b8cf', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 18px', borderRadius: '999px', cursor: 'pointer' }}
                     >
                       Bắt đầu nói ngay »
                     </button>
@@ -1442,23 +1543,26 @@ export default function FobiB1ExamPage() {
             )}
 
             {speakingPhase === 'p2_record' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
-                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700 }}>
-                  <span>ĐANG THU ÂM PART 2</span>
-                  <span>Còn lại: {speakingSec}s</span>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
+                <div style={{ backgroundColor: '#9e0b3a', color: '#ffffff', padding: '10px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', fontWeight: 700 }}>
+                  <span>● ĐANG THU ÂM PART 2</span>
+                  <span style={{ fontFamily: 'monospace' }}>Còn lại: {speakingSec}s</span>
                 </div>
-                <div style={{ padding: '20px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ fontWeight: 700, fontSize: '16px' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
-                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
-                    {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
-                      <li key={i}>{p}</li>
-                    ))}
-                  </ul>
+                <div style={{ padding: '24px', fontSize: '14px', color: '#1e293b', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ fontWeight: 800, fontSize: '16px', color: '#0f172a' }}>Topic: {EXAM_DATA.speaking.part2Topic}</div>
+                  <div style={{ backgroundColor: '#fff1f2', border: '1px solid #fecdd3', borderRadius: '6px', padding: '16px' }}>
+                    <div style={{ fontWeight: 700, marginBottom: '6px', color: '#9e0b3a' }}>Gợi ý trình bày:</div>
+                    <ul style={{ margin: 0, paddingLeft: '20px', lineHeight: 1.7 }}>
+                      {EXAM_DATA.speaking.part2Prompts.map((p, i) => (
+                        <li key={i}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
                   <div>
                     <button
                       type="button"
                       onClick={advanceSpeaking}
-                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 16px', borderRadius: '4px', cursor: 'pointer' }}
+                      style={{ backgroundColor: '#e66775', color: '#ffffff', border: 'none', fontSize: '12px', fontWeight: 700, padding: '8px 18px', borderRadius: '999px', cursor: 'pointer' }}
                     >
                       DỪNG THU &amp; HOÀN TẤT
                     </button>
@@ -1468,7 +1572,7 @@ export default function FobiB1ExamPage() {
             )}
 
             {speakingPhase === 'completed' && (
-              <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '32px', textAlign: 'center' }}>
+              <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '32px', textAlign: 'center', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }}>
                 <h2 style={{ margin: '0 0 16px 0', fontSize: '20px', color: '#0f172a' }}>BẠN ĐÃ HOÀN THÀNH PHẦN THI NÓI</h2>
                 <button
                   type="button"
