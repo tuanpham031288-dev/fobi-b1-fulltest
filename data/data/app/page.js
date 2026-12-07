@@ -104,84 +104,6 @@ function CustomAudioPlayer({ src }) {
   );
 }
 
-// Khung hiển thị ảnh tranh Listening Part 1 (tự động dùng ảnh thật nếu có, hoặc hiện thẻ mô tả trực quan)
-function PictureOptionCard({ opt, selected, onSelect }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  return (
-    <div
-      onClick={onSelect}
-      style={{
-        flex: '1 1 200px',
-        cursor: 'pointer',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center'
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          height: 155,
-          border: selected ? '3px solid #38b2ac' : '2px solid #cbd5e1',
-          borderRadius: 10,
-          background: selected ? '#f0fdfa' : '#fff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 10,
-          overflow: 'hidden',
-          boxShadow: selected ? '0 4px 12px rgba(56,178,172,0.2)' : 'none'
-        }}
-      >
-        {!imgFailed ? (
-          <img
-            src={opt.img}
-            alt={opt.caption}
-            onError={() => setImgFailed(true)}
-            style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
-          />
-        ) : (
-          <div style={{ textAlign: 'center', color: '#334155', fontSize: 13, lineHeight: 1.5, padding: 6 }}>
-            <div style={{ fontSize: 26, marginBottom: 6 }}>🖼️</div>
-            <strong>Option {opt.key}</strong>
-            <div>{opt.caption}</div>
-          </div>
-        )}
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
-        <span
-          style={{
-            width: 18,
-            height: 18,
-            borderRadius: '50%',
-            border: selected ? '5px solid #38b2ac' : '2px solid #94a3b8',
-            display: 'inline-block',
-            background: '#fff'
-          }}
-        />
-        <span
-          style={{
-            width: 26,
-            height: 26,
-            borderRadius: '50%',
-            background: selected ? '#38b2ac' : '#e2e8f0',
-            color: selected ? '#fff' : '#334155',
-            fontWeight: 800,
-            fontSize: 13,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          {opt.key}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export default function FullB1MockExam() {
   const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS);
   const [teacherPass, setTeacherPass] = useState(TEACHER_ADMIN.defaultPassword);
@@ -882,7 +804,7 @@ export default function FullB1MockExam() {
           </div>
         )}
 
-        {/* --- LISTENING PART 1 (GIAO DIỆN TRANH GIỐNG ẢNH) --- */}
+        {/* --- LISTENING PART 1 (7 ẢNH NGANG + 3 NÚT CHỌN A/B/C BÊN DƯỚI) --- */}
         {activeTab === 'L1' && (
           <div style={{ flex: 1, overflowY: 'auto', padding: '22px 28px' }}>
             <div style={{ maxWidth: 880, margin: '0 auto' }}>
@@ -892,7 +814,7 @@ export default function FullB1MockExam() {
               <p style={{ fontStyle: 'italic', color: '#475569', marginTop: 0, marginBottom: 22 }}>For each question, choose the correct answer.</p>
 
               {TEST1_DATA.listening.part1.questions.map((q) => (
-                <div key={q.id} style={{ marginBottom: 30, paddingBottom: 22, borderBottom: '1px solid #e2e8f0' }}>
+                <div key={q.id} style={{ marginBottom: 32, paddingBottom: 22, borderBottom: '1px solid #e2e8f0' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
                     <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#38b2ac', color: '#fff', fontWeight: 800, fontSize: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                       {q.id}
@@ -900,15 +822,50 @@ export default function FullB1MockExam() {
                     <span style={{ fontSize: 16, fontWeight: 700, color: '#1e293b' }}>{q.question}</span>
                   </div>
 
-                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-                    {q.options.map((opt) => (
-                      <PictureOptionCard
-                        key={opt.key}
-                        opt={opt}
-                        selected={mcqAnswers[q.id] === opt.key}
-                        onSelect={() => setMcqAnswers({ ...mcqAnswers, [q.id]: opt.key })}
-                      />
-                    ))}
+                  {/* Hiển thị 1 bức ảnh ngang chứa sẵn 3 tranh A - B - C */}
+                  <div style={{ width: '100%', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 8, textAlign: 'center' }}>
+                    <img src={q.img} alt={`Question ${q.id}`} style={{ width: '100%', maxHeight: 240, objectFit: 'contain' }} />
+                  </div>
+
+                  {/* 3 nút chọn tròn A - B - C xếp ngang khớp ngay dưới 3 tranh */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', marginTop: 12 }}>
+                    {['A', 'B', 'C'].map((key) => {
+                      const selected = mcqAnswers[q.id] === key;
+                      return (
+                        <div
+                          key={key}
+                          onClick={() => setMcqAnswers({ ...mcqAnswers, [q.id]: key })}
+                          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer', padding: '6px 0' }}
+                        >
+                          <span
+                            style={{
+                              width: 18,
+                              height: 18,
+                              borderRadius: '50%',
+                              border: selected ? '5px solid #38b2ac' : '2px solid #94a3b8',
+                              background: '#fff',
+                              display: 'inline-block'
+                            }}
+                          />
+                          <span
+                            style={{
+                              width: 28,
+                              height: 28,
+                              borderRadius: '50%',
+                              background: selected ? '#38b2ac' : '#e2e8f0',
+                              color: selected ? '#fff' : '#334155',
+                              fontWeight: 800,
+                              fontSize: 13,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                          >
+                            {key}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -955,7 +912,6 @@ export default function FullB1MockExam() {
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '16px 24px' }}>
             <CustomAudioPlayer src={TEST1_DATA.listening.part3.audioUrl} />
             <div style={{ flex: 1, display: 'flex', gap: 18, overflow: 'hidden', flexWrap: 'wrap' }}>
-              {/* Cột trái: Đoạn tóm tắt điền từ cuộn độc lập */}
               <div style={{ flex: '1 1 360px', height: '100%', overflowY: 'auto', padding: 20, background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10 }}>
                 <h3 style={{ marginTop: 0, color: '#0f172a' }}>LISTENING PART 3 — Questions 14–20</h3>
                 <p style={{ fontStyle: 'italic', fontSize: 14, color: '#475569' }}>{TEST1_DATA.listening.part3.instruction}</p>
@@ -964,7 +920,6 @@ export default function FullB1MockExam() {
                 </div>
               </div>
 
-              {/* Cột phải: Bảng chọn đáp án A/B/C cuộn độc lập */}
               <div style={{ flex: '1 1 360px', height: '100%', overflowY: 'auto', padding: 16, border: '1px solid #cbd5e1', borderRadius: 10 }}>
                 {TEST1_DATA.listening.part3.questions.map((q) => (
                   <div key={q.id} style={{ marginBottom: 16, padding: 14, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
