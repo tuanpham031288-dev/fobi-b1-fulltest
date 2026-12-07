@@ -12,22 +12,15 @@ const MEDIA_CONFIG = {
   },
 };
 
-function getImageCandidates(examNumber, part, qNumber, optionKey) {
+function getSingleQuestionImageCandidates(examNumber, qNumber) {
   const folder = examNumber === '01' ? MEDIA_CONFIG.imageBase : `/images/test${Number(examNumber)}`;
-  const optLow = optionKey.toLowerCase();
-  const optUp = optionKey.toUpperCase();
   const base = folder.replace(/\/+$/, '');
   return [
     `${base}/q${qNumber}.png`,
     `${base}/q${qNumber}.jpg`,
     `${base}/q${qNumber}.webp`,
-    `${base}/part${part}_q${qNumber}_${optLow}.png`,
-    `${base}/part${part}_q${qNumber}_${optLow}.jpg`,
-    `${base}/q${qNumber}_${optLow}.png`,
-    `${base}/q${qNumber}_${optLow}.jpg`,
-    `${base}/${qNumber}${optLow}.png`,
-    `${base}/${qNumber}${optLow}.jpg`,
-    `${base}/${qNumber}${optUp}.jpg`,
+    `${base}/part1_q${qNumber}.png`,
+    `${base}/part1_q${qNumber}.jpg`,
   ];
 }
 
@@ -160,6 +153,16 @@ const EXAM_DATA = {
         title: 'LISTENING PART 3 (Questions 14 - 20)',
         instruction:
           'You will hear a part of a training session for new sales assistants. Choose the correct answer.',
+        noteCardTitle: 'NEW SALES ASSISTANTS — TRAINING NOTES',
+        noteCardLines: [
+          '• Training Manager: Mandy (14) .......................',
+          '• Working location: (15) ....................... floor',
+          '• Part-time rest day: every (16) .......................',
+          '• Free town transport: store (17) ....................... service',
+          '• Car parking fee: (18) ....................... payment',
+          '• Staff discount: (19) .......................% off',
+          '• Discount exception: cannot be used to (20) .......................',
+        ],
         questions: [
           {
             id: 'L3_Q14',
@@ -459,68 +462,71 @@ function formatMMSS(sec) {
   return `${String(Math.floor(safe / 60)).padStart(2, '0')} : ${String(safe % 60).padStart(2, '0')}`;
 }
 
-function ListeningPictureCard({ examNumber, part, qNumber, optionKey, active, onSelect }) {
-  const candidates = getImageCandidates(examNumber, part, qNumber, optionKey);
+function ListeningSinglePictureBlock({ examNumber, qNumber, options, selectedValue, onSelect }) {
+  const candidates = getSingleQuestionImageCandidates(examNumber, qNumber);
   const [candIdx, setCandIdx] = useState(0);
 
   useEffect(() => {
     setCandIdx(0);
-  }, [examNumber, part, qNumber, optionKey]);
+  }, [examNumber, qNumber]);
 
   const exhausted = candIdx >= candidates.length;
   const currentSrc = candidates[candIdx] || '';
 
   return (
-    <div
-      onClick={onSelect}
-      style={{
-        border: active ? '2px solid #f97316' : '2px solid #cbd5e1',
-        backgroundColor: active ? '#fff7ed' : '#ffffff',
-        borderRadius: '6px',
-        padding: '10px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '8px',
-        cursor: 'pointer',
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '720px' }}>
       <div
         style={{
           width: '100%',
-          height: '115px',
-          backgroundColor: '#f1f5f9',
-          border: '1px solid #e2e8f0',
-          borderRadius: '4px',
-          overflow: 'hidden',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '4px',
+          backgroundColor: '#ffffff',
+          border: '1px solid #cbd5e1',
+          borderRadius: '6px',
+          padding: '8px',
           boxSizing: 'border-box',
         }}
       >
         {!exhausted ? (
           <img
             src={currentSrc}
-            alt={`Question ${qNumber} Option ${optionKey}`}
+            alt={`Question ${qNumber}`}
             onError={() => setCandIdx((i) => i + 1)}
-            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+            style={{ width: '100%', maxHeight: '220px', objectFit: 'contain', display: 'block', margin: '0 auto' }}
           />
         ) : (
-          <span style={{ color: '#64748b', fontWeight: 700, fontSize: '11px', textAlign: 'center' }}>
-            Chưa có ảnh Q{qNumber} ({optionKey})
-          </span>
+          <div style={{ height: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '12px', fontWeight: 700 }}>
+            Chưa nạp file ảnh cho câu {qNumber}
+          </div>
         )}
       </div>
 
-      <label
-        onClick={(e) => e.stopPropagation()}
-        style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 700, color: '#1e293b', cursor: 'pointer' }}
-      >
-        <span>{optionKey}</span>
-        <input type="radio" checked={active} onChange={onSelect} />
-      </label>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+        {options.map((opt) => {
+          const active = selectedValue === opt;
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => onSelect(opt)}
+              style={{
+                border: active ? '2px solid #f97316' : '1px solid #cbd5e1',
+                backgroundColor: active ? '#fff7ed' : '#ffffff',
+                borderRadius: '6px',
+                padding: '10px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                fontSize: '14px',
+                fontWeight: 700,
+                color: '#0f172a',
+                cursor: 'pointer',
+              }}
+            >
+              <span>{opt}</span>
+              <input type="radio" readOnly checked={active} style={{ cursor: 'pointer' }} />
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -555,7 +561,7 @@ function SplitPaneLayout({ left, right, initialLeftPct = 46 }) {
       style={{
         display: 'flex',
         height: '100%',
-        minHeight: '440px',
+        minHeight: '420px',
         backgroundColor: '#ffffff',
         border: '1px solid #cbd5e1',
         borderRadius: '6px',
@@ -807,7 +813,6 @@ export default function FobiB1ExamPage() {
   const [audioStatusMsg, setAudioStatusMsg] = useState('');
   const audioRef = useRef(null);
 
-  // Speaking stages: 'intro_60s' -> 'prep_10s' -> 'rec_1' -> 'review_1' -> 'prep_2' -> 'rec_2' -> 'review_2' -> 'done'
   const [spkStage, setSpkStage] = useState('intro_60s');
   const [spkSec, setSpkSec] = useState(60);
 
@@ -1567,67 +1572,100 @@ export default function FobiB1ExamPage() {
             </div>
           );
 
-          const questionList = partData.questions.map((q) => {
-            const selected = answers[q.id] || '';
-            if (q.options) {
-              return (
-                <div key={q.id} style={{ marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid #e2e8f0' }}>
-                  <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '10px' }}>{q.number}. {q.text}</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
-                    {q.options.map((opt) => (
-                      <ListeningPictureCard
-                        key={opt}
-                        examNumber={examNumber}
-                        part={currentPart}
-                        qNumber={q.number}
-                        optionKey={opt}
-                        active={selected === opt}
-                        onSelect={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            }
-
-            return (
-              <div key={q.id} style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
-                <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '8px' }}>{q.number}. {q.text}</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingLeft: '12px' }}>
-                  {q.textOptions.map((opt) => (
-                    <label key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#334155', cursor: 'pointer' }}>
-                      <input
-                        type="radio"
-                        name={q.id}
-                        value={opt.key}
-                        checked={selected === opt.key}
-                        onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
-                      />
-                      <strong>{opt.key}.</strong>
-                      <span>{opt.text}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            );
-          });
-
           if (currentPart === 3) {
             return (
-              <SplitPaneLayout
-                initialLeftPct={42}
-                left={
-                  <div>
-                    <div style={{ fontSize: '12px', fontWeight: 800, color: '#1e40af', textTransform: 'uppercase', marginBottom: '6px' }}>{partData.title}</div>
-                    <p style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b', margin: '0 0 14px 0', lineHeight: 1.5 }}>{partData.instruction}</p>
-                    {audioBar}
-                    <div style={{ fontSize: '12px', color: '#475569', backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '12px' }}>
-                      Kéo thanh phân cách ở giữa để điều chỉnh độ rộng vùng thông tin và câu hỏi (Questions 14 - 20).
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '14px 18px', marginBottom: '12px', flexShrink: 0 }}>
+                  <div style={{ fontSize: '12px', fontWeight: 800, color: '#1e40af', textTransform: 'uppercase', marginBottom: '4px' }}>{partData.title}</div>
+                  <p style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b', margin: '0 0 10px 0' }}>{partData.instruction}</p>
+                  <div style={{ backgroundColor: '#231f20', color: '#ffffff', minHeight: '40px', padding: '6px 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', borderRadius: '4px', fontSize: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <button
+                        type="button"
+                        disabled={playedOnce}
+                        onClick={() => handlePlayListeningAudio(currentPart)}
+                        style={{
+                          backgroundColor: playedOnce ? '#475569' : '#0ea5e9',
+                          color: '#ffffff',
+                          border: 'none',
+                          fontWeight: 700,
+                          padding: '6px 14px',
+                          borderRadius: '4px',
+                          cursor: playedOnce ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        {playedOnce ? 'Đã phát (1 lần)' : '▶ Phát Audio'}
+                      </button>
+                      {audioStatusMsg && <span style={{ color: '#93c5fd' }}>{audioStatusMsg}</span>}
                     </div>
+                    <span style={{ color: '#fcd34d' }}>Audio chỉ phát 1 lần cho mỗi Part</span>
                   </div>
-                }
-                right={<div>{questionList}</div>}
-              />
+                </div>
+
+                <div style={{ flex: 1, minHeight: 0 }}>
+                  <SplitPaneLayout
+                    initialLeftPct={46}
+                    left={
+                      <div style={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '16px' }}>
+                        <div style={{ fontWeight: 800, fontSize: '13px', color: '#0f172a', marginBottom: '12px', paddingBottom: '8px', borderBottom: '1px solid #e2e8f0' }}>
+                          {partData.noteCardTitle}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13.5px', color: '#1e293b', lineHeight: 1.6 }}>
+                          {partData.noteCardLines.map((line, idx) => (
+                            <div key={idx}>{line}</div>
+                          ))}
+                        </div>
+                      </div>
+                    }
+                    right={
+                      <div>
+                        {partData.questions.map((q) => {
+                          const selected = answers[q.id] || '';
+                          return (
+                            <div key={q.id} style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
+                              <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '8px' }}>
+                                {q.number}. {q.text}
+                              </div>
+                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                                {q.textOptions.map((opt) => {
+                                  const active = selected === opt.key;
+                                  return (
+                                    <label
+                                      key={opt.key}
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '7px',
+                                        fontSize: '13px',
+                                        color: '#1e293b',
+                                        cursor: 'pointer',
+                                        border: active ? '1.5px solid #2563eb' : '1px solid #cbd5e1',
+                                        backgroundColor: active ? '#eff6ff' : '#f8fafc',
+                                        borderRadius: '5px',
+                                        padding: '8px 10px',
+                                      }}
+                                    >
+                                      <input
+                                        type="radio"
+                                        name={q.id}
+                                        value={opt.key}
+                                        checked={active}
+                                        onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
+                                      />
+                                      <strong>{opt.key}.</strong>
+                                      <span>{opt.text}</span>
+                                    </label>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    }
+                  />
+                </div>
+              </div>
             );
           }
 
@@ -1636,7 +1674,48 @@ export default function FobiB1ExamPage() {
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#1e40af', textTransform: 'uppercase', marginBottom: '4px' }}>{partData.title}</div>
               <p style={{ fontSize: '13px', fontWeight: 700, color: '#1e293b', margin: '0 0 12px 0' }}>{partData.instruction}</p>
               {audioBar}
-              {questionList}
+              {partData.questions.map((q) => {
+                const selected = answers[q.id] || '';
+                if (q.options) {
+                  return (
+                    <div key={q.id} style={{ marginBottom: '22px', paddingBottom: '18px', borderBottom: '1px solid #e2e8f0' }}>
+                      <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '10px' }}>
+                        {q.number}. {q.text}
+                      </div>
+                      <ListeningSinglePictureBlock
+                        examNumber={examNumber}
+                        qNumber={q.number}
+                        options={q.options}
+                        selectedValue={selected}
+                        onSelect={(opt) => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                      />
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={q.id} style={{ marginBottom: '16px', paddingBottom: '14px', borderBottom: '1px solid #e2e8f0' }}>
+                    <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px', marginBottom: '8px' }}>
+                      {q.number}. {q.text}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', paddingLeft: '12px' }}>
+                      {q.textOptions.map((opt) => (
+                        <label key={opt.key} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', color: '#334155', cursor: 'pointer' }}>
+                          <input
+                            type="radio"
+                            name={q.id}
+                            value={opt.key}
+                            checked={selected === opt.key}
+                            onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt.key }))}
+                          />
+                          <strong>{opt.key}.</strong>
+                          <span>{opt.text}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           );
         })()}
