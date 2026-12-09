@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { INITIAL_ACCOUNTS } from '../data/accounts';
 
 const MEDIA_CONFIG = {
   imageBase: '/images',
@@ -51,62 +52,6 @@ const TEACHER_ACCOUNT = {
   sbd: 'ADMIN',
   role: 'teacher',
 };
-
-const STUDENT_ACCOUNTS = [
-  // --- 20 TÀI KHOẢN CHÍNH THỨC ---
-  { username: 'HN0509190001', password: '592247', fullName: 'Học viên 01', sbd: 'HY20001', group: 'Chính thức' },
-  { username: 'HN0509190002', password: '481920', fullName: 'Học viên 02', sbd: 'HY20002', group: 'Chính thức' },
-  { username: 'HN0509190003', password: '739104', fullName: 'Học viên 03', sbd: 'HY20003', group: 'Chính thức' },
-  { username: 'HN0509190004', password: '618392', fullName: 'Học viên 04', sbd: 'HY20004', group: 'Chính thức' },
-  { username: 'HN0509190005', password: '840215', fullName: 'Học viên 05', sbd: 'HY20005', group: 'Chính thức' },
-  { username: 'HN0509190006', password: '295741', fullName: 'Học viên 06', sbd: 'HY20006', group: 'Chính thức' },
-  { username: 'HN0509190007', password: '904163', fullName: 'Học viên 07', sbd: 'HY20007', group: 'Chính thức' },
-  { username: 'HN0509190008', password: '357829', fullName: 'Học viên 08', sbd: 'HY20008', group: 'Chính thức' },
-  { username: 'HN0509190009', password: '162948', fullName: 'Học viên 09', sbd: 'HY20009', group: 'Chính thức' },
-  { username: 'HN0509190010', password: '684031', fullName: 'Học viên 10', sbd: 'HY20010', group: 'Chính thức' },
-  { username: 'HN0509190011', password: '519472', fullName: 'Học viên 11', sbd: 'HY20011', group: 'Chính thức' },
-  { username: 'HN0509190012', password: '827364', fullName: 'Học viên 12', sbd: 'HY20012', group: 'Chính thức' },
-  { username: 'HN0509190013', password: '493810', fullName: 'Học viên 13', sbd: 'HY20013', group: 'Chính thức' },
-  { username: 'HN0509190014', password: '706259', fullName: 'Học viên 14', sbd: 'HY20014', group: 'Chính thức' },
-  { username: 'HN0509190015', password: '931584', fullName: 'Học viên 15', sbd: 'HY20015', group: 'Chính thức' },
-  { username: 'HN0509190016', password: '248607', fullName: 'Học viên 16', sbd: 'HY20016', group: 'Chính thức' },
-  { username: 'HN0509190017', password: '675193', fullName: 'Học viên 17', sbd: 'HY20017', group: 'Chính thức' },
-  { username: 'HN0509190018', password: '814026', fullName: 'Học viên 18', sbd: 'HY20018', group: 'Chính thức' },
-  { username: 'HN0509190019', password: '390745', fullName: 'Học viên 19', sbd: 'HY20019', group: 'Chính thức' },
-  { username: 'HN0509190020', password: '562819', fullName: 'Học viên 20', sbd: 'HY20020', group: 'Chính thức' },
-
-  // --- 30 TÀI KHOẢN DỰ PHÒNG ---
-  { username: 'HN0509190021', password: '147258', fullName: 'Dự phòng 01', sbd: 'HY20021', group: 'Dự phòng' },
-  { username: 'HN0509190022', password: '258369', fullName: 'Dự phòng 02', sbd: 'HY20022', group: 'Dự phòng' },
-  { username: 'HN0509190023', password: '369147', fullName: 'Dự phòng 03', sbd: 'HY20023', group: 'Dự phòng' },
-  { username: 'HN0509190024', password: '741852', fullName: 'Dự phòng 04', sbd: 'HY20024', group: 'Dự phòng' },
-  { username: 'HN0509190025', password: '852963', fullName: 'Dự phòng 05', sbd: 'HY20025', group: 'Dự phòng' },
-  { username: 'HN0509190026', password: '963741', fullName: 'Dự phòng 06', sbd: 'HY20026', group: 'Dự phòng' },
-  { username: 'HN0509190027', password: '159357', fullName: 'Dự phòng 07', sbd: 'HY20027', group: 'Dự phòng' },
-  { username: 'HN0509190028', password: '357951', fullName: 'Dự phòng 08', sbd: 'HY20028', group: 'Dự phòng' },
-  { username: 'HN0509190029', password: '456789', fullName: 'Dự phòng 09', sbd: 'HY20029', group: 'Dự phòng' },
-  { username: 'HN0509190030', password: '987654', fullName: 'Dự phòng 10', sbd: 'HY20030', group: 'Dự phòng' },
-  { username: 'HN0509190031', password: '123789', fullName: 'Dự phòng 11', sbd: 'HY20031', group: 'Dự phòng' },
-  { username: 'HN0509190032', password: '789123', fullName: 'Dự phòng 12', sbd: 'HY20032', group: 'Dự phòng' },
-  { username: 'HN0509190033', password: '246810', fullName: 'Dự phòng 13', sbd: 'HY20033', group: 'Dự phòng' },
-  { username: 'HN0509190034', password: '135790', fullName: 'Dự phòng 14', sbd: 'HY20034', group: 'Dự phòng' },
-  { username: 'HN0509190035', password: '864209', fullName: 'Dự phòng 15', sbd: 'HY20035', group: 'Dự phòng' },
-  { username: 'HN0509190036', password: '975318', fullName: 'Dự phòng 16', sbd: 'HY20036', group: 'Dự phòng' },
-  { username: 'HN0509190037', password: '314159', fullName: 'Dự phòng 17', sbd: 'HY20037', group: 'Dự phòng' },
-  { username: 'HN0509190038', password: '271828', fullName: 'Dự phòng 18', sbd: 'HY20038', group: 'Dự phòng' },
-  { username: 'HN0509190039', password: '161803', fullName: 'Dự phòng 19', sbd: 'HY20039', group: 'Dự phòng' },
-  { username: 'HN0509190040', password: '414213', fullName: 'Dự phòng 20', sbd: 'HY20040', group: 'Dự phòng' },
-  { username: 'HN0509190041', password: '732050', fullName: 'Dự phòng 21', sbd: 'HY20041', group: 'Dự phòng' },
-  { username: 'HN0509190042', password: '236067', fullName: 'Dự phòng 22', sbd: 'HY20042', group: 'Dự phòng' },
-  { username: 'HN0509190043', password: '645751', fullName: 'Dự phòng 23', sbd: 'HY20043', group: 'Dự phòng' },
-  { username: 'HN0509190044', password: '828427', fullName: 'Dự phòng 24', sbd: 'HY20044', group: 'Dự phòng' },
-  { username: 'HN0509190045', password: '192837', fullName: 'Dự phòng 25', sbd: 'HY20045', group: 'Dự phòng' },
-  { username: 'HN0509190046', password: '465564', fullName: 'Dự phòng 26', sbd: 'HY20046', group: 'Dự phòng' },
-  { username: 'HN0509190047', password: '738291', fullName: 'Dự phòng 27', sbd: 'HY20047', group: 'Dự phòng' },
-  { username: 'HN0509190048', password: '918273', fullName: 'Dự phòng 28', sbd: 'HY20048', group: 'Dự phòng' },
-  { username: 'HN0509190049', password: '647382', fullName: 'Dự phòng 29', sbd: 'HY20049', group: 'Dự phòng' },
-  { username: 'HN0509190050', password: '509182', fullName: 'Dự phòng 30', sbd: 'HY20050', group: 'Dự phòng' },
-];
 
 const EXAM_DATA = {
   listening: {
@@ -1145,7 +1090,7 @@ function PlaybackReviewBar({ speechNum, reviewSec, onContinue }) {
 }
 
 export default function FobiB1ExamPage() {
-  const [accounts] = useState(STUDENT_ACCOUNTS);
+  const [accounts] = useState(INITIAL_ACCOUNTS);
   const [currentUser, setCurrentUser] = useState(null);
   const [examNumber, setExamNumber] = useState('01');
   const [usernameInput, setUsernameInput] = useState('');
@@ -1176,13 +1121,11 @@ export default function FobiB1ExamPage() {
   const [resultData, setResultData] = useState(null);
   const [reviewTab, setReviewTab] = useState('listening');
 
-  // Chống chụp màn hình / cảnh báo vi phạm khi thi
   const [antiCheatWarning, setAntiCheatWarning] = useState(null);
   const [violationCount, setViolationCount] = useState(0);
   const [antiCheatLogs, setAntiCheatLogs] = useState([]);
   const lastViolationAtRef = useRef(0);
 
-  // Dữ liệu quản lý cho Giáo viên (admin)
   const [submissions, setSubmissions] = useState([]);
   const [adminTab, setAdminTab] = useState('submissions');
   const [adminAccountFilter, setAdminAccountFilter] = useState('all');
@@ -1838,7 +1781,6 @@ export default function FobiB1ExamPage() {
     );
   }
 
-  // BẢNG QUẢN TRỊ CHO GIÁO VIÊN (admin)
   if (screen === 'admin') {
     const submittedUsernames = new Set(submissions.map((s) => s.username));
     const filteredAccounts = accounts.filter((a) =>
@@ -1854,7 +1796,7 @@ export default function FobiB1ExamPage() {
                 Bảng Quản Trị Giáo Viên — {currentUser.fullName}
               </h1>
               <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: '#cbd5e1' }}>
-                Tổng 50 tài khoản (20 Chính thức + 30 Dự phòng) • Đã có <strong>{submissions.length}</strong> lượt nộp bài
+                Tổng {accounts.length} tài khoản • Đã có <strong>{submissions.length}</strong> lượt nộp bài
               </p>
             </div>
             <div style={{ display: 'flex', gap: '10px' }}>
@@ -1912,7 +1854,7 @@ export default function FobiB1ExamPage() {
                 cursor: 'pointer',
               }}
             >
-              Danh sách 50 Tài khoản (20 Chính thức + 30 Dự phòng)
+              Danh sách Tài khoản ({accounts.length})
             </button>
           </div>
 
@@ -2032,9 +1974,9 @@ export default function FobiB1ExamPage() {
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   {[
-                    { key: 'all', label: 'Tất cả (50)' },
-                    { key: 'Chính thức', label: 'Chính thức (20)' },
-                    { key: 'Dự phòng', label: 'Dự phòng (30)' },
+                    { key: 'all', label: `Tất cả (${accounts.length})` },
+                    { key: 'Chính thức', label: 'Chính thức' },
+                    { key: 'Dự phòng', label: 'Dự phòng' },
                   ].map((f) => (
                     <button
                       key={f.key}
