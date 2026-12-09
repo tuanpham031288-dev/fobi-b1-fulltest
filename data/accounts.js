@@ -11,7 +11,7 @@ export const INITIAL_ACCOUNTS = [
   { username: 'Lê Hân', password: '1234', sbd: 'B1-003', fullName: 'Học viên 03', group: 'Chính thức' },
   { username: 'Lê Thanh Hà', password: '1234', sbd: 'B1-004', fullName: 'Học viên 04', group: 'Chính thức' },
   { username: 'Lê Ngọc Phương Anh', password: '1234', sbd: 'B1-005', fullName: 'Học viên 05', group: 'Chính thức' },
-  { username: 'Nhã Ka', password: 'B1@2678', sbd: '1234', fullName: 'Học viên 06', group: 'Chính thức' },
+  { username: 'Nhã Ka', password: 'ka1234', sbd: '1234', fullName: 'Học viên 06', group: 'Chính thức' },
   { username: 'Điệp', password: '1234', sbd: 'B1-007', fullName: 'Học viên 07', group: 'Chính thức' },
   { username: 'Nguyễn Hà Giang', password: '1234', sbd: 'B1-008', fullName: 'Học viên 08', group: 'Chính thức' },
   { username: 'Phạm Diễm Thi', password: '1234', sbd: 'thi123', fullName: 'Học viên 09', group: 'Chính thức' },
