@@ -1,11 +1,10 @@
-export const TEACHER_ADMIN = {
-  username: 'thaytuan',
-  defaultPassword: 'FobiAdmin@2026',
-  fullName: 'Thầy Phạm Thanh Tuấn'
+// Sửa mật khẩu riêng cho từng tài khoản tại đây nếu cần
+const CUSTOM_PASSWORDS = {
+  // 'Nhã Ka': '1234',
 };
 
 export const INITIAL_ACCOUNTS = [
-  // 20 TÀI KHOẢN CHÍNH THỨC (hv01 - hv20)
+  // --- TÀI KHOẢN THÍ SINH ---
   { username: 'Trần Thị Hồng', password: '1234', sbd: 'B1-001', fullName: 'Học viên 01', group: 'Chính thức' },
   { username: 'Thuận Hòa', password: '1234', sbd: 'B1-002', fullName: 'Học viên 02', group: 'Chính thức' },
   { username: 'Lê Hân', password: '1234', sbd: 'B1-003', fullName: 'Học viên 03', group: 'Chính thức' },
@@ -14,48 +13,33 @@ export const INITIAL_ACCOUNTS = [
   { username: 'Nhã Ka', password: '1234', sbd: '1234', fullName: 'Học viên 06', group: 'Chính thức' },
   { username: 'Điệp', password: '1234', sbd: 'B1-007', fullName: 'Học viên 07', group: 'Chính thức' },
   { username: 'Nguyễn Hà Giang', password: '1234', sbd: 'B1-008', fullName: 'Học viên 08', group: 'Chính thức' },
-  { username: 'Phạm Diễm Thi', password: '1234', sbd: 'thi123', fullName: 'Học viên 09', group: 'Chính thức' },
-  { username: 'Thành Tâm', password: '1234', sbd: 'tam123', fullName: 'Học viên 010', group: 'Chính thức' },
-  { username: 'hv11', password: 'B1@9531', sbd: 'B1-011', fullName: 'Học viên 11', group: 'Chính thức' },
-  { username: 'hv12', password: 'B1@3084', sbd: 'B1-012', fullName: 'Học viên 12', group: 'Chính thức' },
-  { username: 'hv13', password: 'B1@6175', sbd: 'B1-013', fullName: 'Học viên 13', group: 'Chính thức' },
-  { username: 'hv14', password: 'B1@7492', sbd: 'B1-014', fullName: 'Học viên 14', group: 'Chính thức' },
-  { username: 'hv15', password: 'B1@2948', sbd: 'B1-015', fullName: 'Học viên 15', group: 'Chính thức' },
-  { username: 'hv16', password: 'B1@5803', sbd: 'B1-016', fullName: 'Học viên 16', group: 'Chính thức' },
-  { username: 'hv17', password: 'B1@8169', sbd: 'B1-017', fullName: 'Học viên 17', group: 'Chính thức' },
-  { username: 'hv18', password: 'B1@4350', sbd: 'B1-018', fullName: 'Học viên 18', group: 'Chính thức' },
-  { username: 'hv19', password: 'B1@9614', sbd: 'B1-019', fullName: 'Học viên 19', group: 'Chính thức' },
-  { username: 'hv20', password: 'B1@1279', sbd: 'B1-020', fullName: 'Học viên 20', group: 'Chính thức' },
+  { username: 'Phạm Minh Tuấn', password: '1234', sbd: 'B1-009', fullName: 'Học viên 09', group: 'Chính thức' },
+  { username: 'Trần Quốc Bảo', password: '1234', sbd: 'B1-010', fullName: 'Học viên 10', group: 'Chính thức' },
+  { username: 'Nguyễn Thị Lan', password: '1234', sbd: 'B1-011', fullName: 'Học viên 11', group: 'Chính thức' },
+  { username: 'Hoàng Gia Huy', password: '1234', sbd: 'B1-012', fullName: 'Học viên 12', group: 'Chính thức' },
+  { username: 'Vũ Ngọc Vy', password: '1234', sbd: 'B1-013', fullName: 'Học viên 13', group: 'Chính thức' },
+  { username: 'Đặng Hồng Nam', password: '1234', sbd: 'B1-014', fullName: 'Học viên 14', group: 'Chính thức' },
+  { username: 'Bùi Thanh Thảo', password: '1234', sbd: 'B1-015', fullName: 'Học viên 15', group: 'Chính thức' },
+  { username: 'Phan Quốc Phúc', password: '1234', sbd: 'B1-016', fullName: 'Học viên 16', group: 'Chính thức' },
+  { username: 'Huỳnh Thị Kiều', password: '1234', sbd: 'B1-017', fullName: 'Học viên 17', group: 'Chính thức' },
+  { username: 'Nguyễn Văn Tiến', password: '1234', sbd: 'B1-018', fullName: 'Học viên 18', group: 'Chính thức' },
+  { username: 'Trần Minh Anh', password: '1234', sbd: 'B1-019', fullName: 'Học viên 19', group: 'Chính thức' },
+  { username: 'Lê Bảo Hồng', password: '1234', sbd: 'B1-020', fullName: 'Học viên 20', group: 'Chính thức' },
 
-  // 30 TÀI KHOẢN DỰ PHÒNG (dp01 - dp30)
-  { username: 'dp01', password: 'DP@6318', sbd: 'B1-DP01', fullName: 'Thí sinh dự phòng 01', group: 'Dự phòng' },
-  { username: 'dp02', password: 'DP@9472', sbd: 'B1-DP02', fullName: 'Thí sinh dự phòng 02', group: 'Dự phòng' },
-  { username: 'dp03', password: 'DP@2851', sbd: 'B1-DP03', fullName: 'Thí sinh dự phòng 03', group: 'Dự phòng' },
-  { username: 'dp04', password: 'DP@7109', sbd: 'B1-DP04', fullName: 'Thí sinh dự phòng 04', group: 'Dự phòng' },
-  { username: 'dp05', password: 'DP@5394', sbd: 'B1-DP05', fullName: 'Thí sinh dự phòng 05', group: 'Dự phòng' },
-  { username: 'dp06', password: 'DP@8620', sbd: 'B1-DP06', fullName: 'Thí sinh dự phòng 06', group: 'Dự phòng' },
-  { username: 'dp07', password: 'DP@1947', sbd: 'B1-DP07', fullName: 'Thí sinh dự phòng 07', group: 'Dự phòng' },
-  { username: 'dp08', password: 'DP@4083', sbd: 'B1-DP08', fullName: 'Thí sinh dự phòng 08', group: 'Dự phòng' },
-  { username: 'dp09', password: 'DP@7536', sbd: 'B1-DP09', fullName: 'Thí sinh dự phòng 09', group: 'Dự phòng' },
-  { username: 'dp10', password: 'DP@3261', sbd: 'B1-DP10', fullName: 'Thí sinh dự phòng 10', group: 'Dự phòng' },
-  { username: 'dp11', password: 'DP@6805', sbd: 'B1-DP11', fullName: 'Thí sinh dự phòng 11', group: 'Dự phòng' },
-  { username: 'dp12', password: 'DP@9148', sbd: 'B1-DP12', fullName: 'Thí sinh dự phòng 12', group: 'Dự phòng' },
-  { username: 'dp13', password: 'DP@2573', sbd: 'B1-DP13', fullName: 'Thí sinh dự phòng 13', group: 'Dự phòng' },
-  { username: 'dp14', password: 'DP@5916', sbd: 'B1-DP14', fullName: 'Thí sinh dự phòng 14', group: 'Dự phòng' },
-  { username: 'dp15', password: 'DP@8439', sbd: 'B1-DP15', fullName: 'Thí sinh dự phòng 15', group: 'Dự phòng' },
-  { username: 'dp16', password: 'DP@1762', sbd: 'B1-DP16', fullName: 'Thí sinh dự phòng 16', group: 'Dự phòng' },
-  { username: 'dp17', password: 'DP@4695', sbd: 'B1-DP17', fullName: 'Thí sinh dự phòng 17', group: 'Dự phòng' },
-  { username: 'dp18', password: 'DP@7028', sbd: 'B1-DP18', fullName: 'Thí sinh dự phòng 18', group: 'Dự phòng' },
-  { username: 'dp19', password: 'DP@3584', sbd: 'B1-DP19', fullName: 'Thí sinh dự phòng 19', group: 'Dự phòng' },
-  { username: 'dp20', password: 'DP@6917', sbd: 'B1-DP20', fullName: 'Thí sinh dự phòng 20', group: 'Dự phòng' },
-  { username: 'dp21', password: 'DP@9250', sbd: 'B1-DP21', fullName: 'Thí sinh dự phòng 21', group: 'Dự phòng' },
-  { username: 'dp22', password: 'DP@2483', sbd: 'B1-DP22', fullName: 'Thí sinh dự phòng 22', group: 'Dự phòng' },
-  { username: 'dp23', password: 'DP@5716', sbd: 'B1-DP23', fullName: 'Thí sinh dự phòng 23', group: 'Dự phòng' },
-  { username: 'dp24', password: 'DP@8049', sbd: 'B1-DP24', fullName: 'Thí sinh dự phòng 24', group: 'Dự phòng' },
-  { username: 'dp25', password: 'DP@1372', sbd: 'B1-DP25', fullName: 'Thí sinh dự phòng 25', group: 'Dự phòng' },
-  { username: 'dp26', password: 'DP@4805', sbd: 'B1-DP26', fullName: 'Thí sinh dự phòng 26', group: 'Dự phòng' },
-  { username: 'dp27', password: 'DP@7138', sbd: 'B1-DP27', fullName: 'Thí sinh dự phòng 27', group: 'Dự phòng' },
-  { username: 'dp28', password: 'DP@3671', sbd: 'B1-DP28', fullName: 'Thí sinh dự phòng 28', group: 'Dự phòng' },
-  { username: 'dp29', password: 'DP@6094', sbd: 'B1-DP29', fullName: 'Thí sinh dự phòng 29', group: 'Dự phòng' },
-  { username: 'dp30', password: 'DP@9527', sbd: 'B1-DP30', fullName: 'Thí sinh dự phòng 30', group: 'Dự phòng' }
-];
+  // --- 30 TÀI KHOẢN DỰ PHÒNG ---
+  ...Array.from({ length: 30 }, (_, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const sbdNum = String(idx + 21).padStart(3, '0');
+    const username = `B1NNKC${num}`;
+    return {
+      username,
+      password: CUSTOM_PASSWORDS[username] ?? `2027${num}`,
+      fullName: `Dự phòng ${num}`,
+      sbd: `B1-${sbdNum}`,
+      group: 'Dự phòng',
+    };
+  }),
+].map((acc) => ({
+  ...acc,
+  password: CUSTOM_PASSWORDS[acc.username] ?? acc.password,
+}));
